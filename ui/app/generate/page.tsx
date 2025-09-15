@@ -1,18 +1,21 @@
 'use client';
 
-import { useState } from 'react';
-import { ProtectedRoute } from '../../components/ProtectedRoute';
-import { useAuth } from '@/lib/auth';
+import { useState, useEffect, lazy, Suspense } from 'react';
+import { api } from '@/lib/api-utils';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Textarea } from '../../components/ui/textarea';
 import { toast } from 'sonner';
-import { CopyField } from '../../components/ui/copy-field';
-import { FavouriteButton } from '../../components/ui/button';
 import { PenTool, Sparkles, Users, Wand2, Heart, Copy, ImageIcon, AlertTriangle, Info, Wrench, Loader2 } from 'lucide-react';
 import LoadingSpinner from '../../components/LoadingSpinner';
-import SkeletonLoader, { CardSkeleton, ImageSkeleton } from '../../components/SkeletonLoader';
 import ErrorBoundary from '../../components/ErrorBoundary';
+
+// Lazy load heavy components
+const CopyField = lazy(() => import('../../components/ui/copy-field').then(module => ({ default: module.CopyField })));
+const FavouriteButton = lazy(() => import('../../components/ui/button').then(module => ({ default: module.FavouriteButton })));
+const SkeletonLoader = lazy(() => import('../../components/SkeletonLoader'));
+const CardSkeleton = lazy(() => import('../../components/SkeletonLoader').then(module => ({ default: module.CardSkeleton })));
+const ImageSkeleton = lazy(() => import('../../components/SkeletonLoader').then(module => ({ default: module.ImageSkeleton })));
 
 interface Character {
   id: string;
@@ -20,7 +23,6 @@ interface Character {
 }
 
 function GeneratePageContent() {
-  const { user } = useAuth();
   const [storyPrompt, setStoryPrompt] = useState('');
   const [selectedCharacter, setSelectedCharacter] = useState<string>('');
   const [characters, setCharacters] = useState<Character[]>([]);
@@ -29,31 +31,84 @@ function GeneratePageContent() {
   const [imagePrompt, setImagePrompt] = useState('');
   const [historyId, setHistoryId] = useState<number | null>(null);
   const [isFavourited, setIsFavourited] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   
   // Image generation states
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
 
-  // Get auth headers
-  const getAuthHeaders = () => {
-    const token = localStorage.getItem('auth_token');
-    return {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,
-      'X-Session-Token': token || ''
-    };
+  // Get auth headers using Clerk
+  const getAuthHeaders = async () => {
+    return await getUserHeaders();
   };
 
   // Fetch characters on component mount
-  useState(() => {
-    fetch('http://localhost:8000/characters', {
-      headers: getAuthHeaders()
-    })
-      .then(res => res.json())
-      .then(data => setCharacters(Array.isArray(data.characters) ? data.characters : []))
-      .catch(err => toast.error('Failed to load characters'));
-  });
+  const loadCharacters = async () => {
+    try {
+      console.log('🎭 Loading characters...', { 
+        isAuthenticated, 
+        hasUser: !!user,
+        userId: user?.id 
+      });
+
+      // Clear any previous auth errors
+      setAuthError(null);
+
+      // Authentication disabled - proceed without auth check
+
+      const data = await api.get('/characters');
+      console.log('✅ Characters loaded successfully:', data);
+      
+      const charactersData = data?.characters || data || [];
+      setCharacters(Array.isArray(charactersData) ? charactersData : []);
+      
+      // Auto-select the first character (which will be Himu) as default if available
+      if (charactersData.length > 0 && !selectedCharacter) {
+        setSelectedCharacter(charactersData[0].name);
+      }
+    } catch (error) {
+      console.error('❌ Error loading characters:', error);
+      
+      // Provide user-friendly error messages
+      if (error.message.includes('Authentication required') || error.message.includes('401')) {
+        setAuthError('Authentication required. Please log in to access the story generator.');
+      } else if (error.message.includes('403')) {
+        setAuthError('Access denied. Your account may need approval.');
+      } else {
+        setAuthError(`Failed to load characters: ${error.message}`);
+      }
+      
+      // Show toast for debugging
+      toast.error(`Character loading failed: ${error.message}`);
+    }
+  };
+
+  useEffect(() => {
+    let retryCount = 0;
+    const maxRetries = 3;
+
+    const attemptLoadCharacters = async () => {
+      try {
+        await loadCharacters();
+      } catch (error) {
+        console.log(`📡 Retry attempt ${retryCount + 1}/${maxRetries} for loading characters`);
+        retryCount++;
+        
+        if (retryCount < maxRetries) {
+          // Retry after delay
+          setTimeout(attemptLoadCharacters, 2000 * retryCount);
+        } else {
+          console.error('🚫 Max retries reached for loading characters');
+        }
+      }
+    };
+
+    // Wait a bit for Clerk to initialize, then try loading characters
+    const timer = setTimeout(attemptLoadCharacters, 1000);
+
+    return () => clearTimeout(timer);
+  }, []); // Run once on mount
 
   const handleGenerate = async () => {
     if (!storyPrompt.trim()) {
@@ -68,27 +123,16 @@ function GeneratePageContent() {
 
     setIsGenerating(true);
     try {
-      const response = await fetch('http://localhost:8000/generate', {
-        method: 'POST',
-        headers: getAuthHeaders(),
-        body: JSON.stringify({
-          storyIdea: storyPrompt,
-          character: selectedCharacter,
-        }),
+      const data = await api.post('/generate', {
+        story_idea: storyPrompt,
+        character: selectedCharacter,
       });
-
-      if (!response.ok) throw new Error('Failed to generate story');
-
-      const data = await response.json();
       setGeneratedStory(data.story);
       setImagePrompt(data.imagePrompt);
       toast.success('Story generated successfully!');
 
       // Fetch the latest history record to get its id and favourite status
-      const histRes = await fetch('http://localhost:8000/history?sort=desc', {
-        headers: getAuthHeaders()
-      });
-      const histData = await histRes.json();
+      const histData = await api.get('/history?sort=desc');
       if (Array.isArray(histData.history)) {
         // Find the most recent record matching the generated story and prompt
         const found = histData.history.find((rec: any) =>
@@ -112,15 +156,9 @@ function GeneratePageContent() {
 
   const handleToggleFavourite = async () => {
     if (!historyId) return;
-    await fetch(`http://localhost:8000/history/${historyId}/favourite`, { 
-      method: 'POST',
-      headers: getAuthHeaders()
-    });
+    await api.post(`/history/${historyId}/favourite`);
     // Refetch to get updated favourite status
-    const histRes = await fetch('http://localhost:8000/history?sort=desc', {
-      headers: getAuthHeaders()
-    });
-    const histData = await histRes.json();
+    const histData = await api.get('/history?sort=desc');
     if (Array.isArray(histData.history)) {
       const found = histData.history.find((rec: any) => rec.id === historyId);
       setIsFavourited(!!(found && found.favourite));
@@ -137,19 +175,9 @@ function GeneratePageContent() {
     setImageError(null);
     
     try {
-      const response = await fetch('http://localhost:8000/generate-image', {
-        method: 'POST',
-        headers: getAuthHeaders(),
-        body: JSON.stringify({
-          imagePrompt: imagePrompt,
-        }),
+      const data = await api.post('/generate-image', {
+        imagePrompt: imagePrompt,
       });
-
-      if (!response.ok) {
-        throw new Error('Failed to generate image');
-      }
-
-      const data = await response.json();
       
       if (data.success) {
         setGeneratedImage(data.image_data);
@@ -188,6 +216,24 @@ function GeneratePageContent() {
             )}
           </div>
         </div>
+
+        {/* Authentication Error Display */}
+        {authError && (
+          <Card className="mb-6 bg-red-50 border-red-200">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0" />
+                <div>
+                  <h3 className="font-semibold text-red-800 mb-1">Authentication Required</h3>
+                  <p className="text-sm text-red-700">{authError}</p>
+                  <p className="text-xs text-red-600 mt-2">
+                    Please refresh the page or log in again to continue.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <div className="grid lg:grid-cols-2 gap-6">
           {/* Form Section */}
@@ -462,9 +508,5 @@ function GeneratePageContent() {
 }
 
 export default function GeneratePage() {
-  return (
-    <ProtectedRoute>
-      <GeneratePageContent />
-    </ProtectedRoute>
-  );
+  return <GeneratePageContent />;
 } 

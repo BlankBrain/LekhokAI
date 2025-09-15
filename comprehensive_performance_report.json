@@ -1,0 +1,678 @@
+{
+  "timestamp": "2025-09-13T11:18:37.966699",
+  "test_environment": {
+    "os": "Darwin",
+    "cpu_count": 10,
+    "memory_total_gb": 16.0,
+    "disk_total_gb": 460.43,
+    "python_version": "3.9.22",
+    "test_date": "2025-09-13 11:18:37"
+  },
+  "executive_summary": {
+    "overall_score": 76.7,
+    "production_status": "REQUIRES_OPTIMIZATION",
+    "critical_issues": 3,
+    "tests_completed": 4,
+    "key_findings": [
+      "Performance optimization required for production deployment",
+      "Authentication system requires comprehensive testing for complete evaluation"
+    ]
+  },
+  "detailed_results": {
+    "api_performance": {
+      "response_times": {
+        "health": {
+          "avg_ms": 10.0,
+          "status": "excellent"
+        },
+        "characters": {
+          "avg_ms": 2.4,
+          "status": "excellent"
+        },
+        "history": {
+          "avg_ms": 2.3,
+          "status": "excellent"
+        },
+        "system_status": {
+          "avg_ms": 1012.9,
+          "status": "needs_improvement"
+        }
+      },
+      "throughput": {
+        "GET /health": {
+          "requests_per_second": 166.2,
+          "status": "excellent"
+        },
+        "GET /system/status": {
+          "requests_per_second": 4.5,
+          "status": "needs_improvement"
+        }
+      },
+      "reliability": {
+        "health": {
+          "success_rate": 100.0,
+          "status": "excellent"
+        },
+        "characters": {
+          "success_rate": 100.0,
+          "status": "excellent"
+        },
+        "history": {
+          "success_rate": 100.0,
+          "status": "excellent"
+        },
+        "system_status": {
+          "success_rate": 100.0,
+          "status": "excellent"
+        }
+      },
+      "scalability": {
+        "GET /health": {
+          "error_rate": 0.0,
+          "concurrent_users": 20,
+          "status": "excellent"
+        },
+        "GET /system/status": {
+          "error_rate": 0.0,
+          "concurrent_users": 5,
+          "status": "excellent"
+        }
+      }
+    },
+    "frontend_performance": {
+      "page_load_times": {
+        "Home Page": {
+          "load_time_seconds": 6.24,
+          "status": "needs_improvement"
+        },
+        "Auth Page": {
+          "load_time_seconds": 3.02,
+          "status": "needs_improvement"
+        }
+      },
+      "core_web_vitals": {},
+      "bundle_performance": {
+        "Home Page": {
+          "total_size_kb": 2651.9,
+          "js_size_kb": 2636.6,
+          "status": "needs_improvement"
+        },
+        "Auth Page": {
+          "total_size_kb": 2784.9,
+          "js_size_kb": 2769.6,
+          "status": "needs_improvement"
+        }
+      },
+      "user_experience": {}
+    },
+    "story_generation": {
+      "generation_times": {},
+      "success_rates": {},
+      "ai_model_performance": {
+        "integration_status": "requires_authentication",
+        "note": "Authentication required for testing"
+      },
+      "scalability": {}
+    },
+    "raw_test_data": {
+      "Quick Performance": {
+        "timestamp": 1757739337.244185,
+        "system_info": {
+          "cpu_count": 10,
+          "memory_total_gb": 16.0,
+          "memory_used_gb": 6.22,
+          "memory_percent": 75.4,
+          "disk_total_gb": 460.43,
+          "disk_used_gb": 10.49,
+          "disk_percent": 12.4,
+          "cpu_percent": 10.9
+        },
+        "api_tests": {
+          "health": {
+            "endpoint": "/health",
+            "method": "GET",
+            "iterations": 5,
+            "success_rate": 1.0,
+            "avg_response_time": 0.010034704208374023,
+            "min_response_time": 0.002791166305541992,
+            "max_response_time": 0.03056788444519043,
+            "median_response_time": 0.005023002624511719,
+            "status_codes": [
+              200,
+              200,
+              200,
+              200,
+              200
+            ],
+            "errors": []
+          },
+          "characters": {
+            "endpoint": "/characters",
+            "method": "GET",
+            "iterations": 5,
+            "success_rate": 1.0,
+            "avg_response_time": 0.002432394027709961,
+            "min_response_time": 0.002228975296020508,
+            "max_response_time": 0.0027620792388916016,
+            "median_response_time": 0.002377033233642578,
+            "status_codes": [
+              401,
+              401,
+              401,
+              401,
+              401
+            ],
+            "errors": []
+          },
+          "history": {
+            "endpoint": "/history",
+            "method": "GET",
+            "iterations": 5,
+            "success_rate": 1.0,
+            "avg_response_time": 0.0023243904113769533,
+            "min_response_time": 0.002125978469848633,
+            "max_response_time": 0.0025339126586914062,
+            "median_response_time": 0.002285003662109375,
+            "status_codes": [
+              401,
+              401,
+              401,
+              401,
+              401
+            ],
+            "errors": []
+          },
+          "system_status": {
+            "endpoint": "/system/status",
+            "method": "GET",
+            "iterations": 5,
+            "success_rate": 1.0,
+            "avg_response_time": 1.0128632068634034,
+            "min_response_time": 1.0112988948822021,
+            "max_response_time": 1.0139400959014893,
+            "median_response_time": 1.0131409168243408,
+            "status_codes": [
+              200,
+              200,
+              200,
+              200,
+              200
+            ],
+            "errors": []
+          }
+        },
+        "frontend_tests": {
+          "success": true,
+          "load_time": 0.17630720138549805,
+          "status_code": 200,
+          "response_size": 31121,
+          "response_time_score": "excellent"
+        },
+        "database_tests": {
+          "history_read": {
+            "endpoint": "/history",
+            "method": "GET",
+            "iterations": 3,
+            "success_rate": 1.0,
+            "avg_response_time": 0.0028231143951416016,
+            "min_response_time": 0.002109050750732422,
+            "max_response_time": 0.003720998764038086,
+            "median_response_time": 0.002639293670654297,
+            "status_codes": [
+              401,
+              401,
+              401
+            ],
+            "errors": []
+          },
+          "characters_read": {
+            "endpoint": "/characters",
+            "method": "GET",
+            "iterations": 3,
+            "success_rate": 1.0,
+            "avg_response_time": 0.0018738110860188801,
+            "min_response_time": 0.0018048286437988281,
+            "max_response_time": 0.0019588470458984375,
+            "median_response_time": 0.001857757568359375,
+            "status_codes": [
+              401,
+              401,
+              401
+            ],
+            "errors": []
+          }
+        },
+        "story_generation_tests": {
+          "single_generation": {
+            "endpoint": "/generate",
+            "method": "POST",
+            "iterations": 1,
+            "success_rate": 1.0,
+            "avg_response_time": 0.0018558502197265625,
+            "min_response_time": 0.0018558502197265625,
+            "max_response_time": 0.0018558502197265625,
+            "median_response_time": 0.0018558502197265625,
+            "status_codes": [
+              401
+            ],
+            "errors": []
+          },
+          "quick_generations": {
+            "endpoint": "/generate",
+            "method": "POST",
+            "iterations": 2,
+            "success_rate": 1.0,
+            "avg_response_time": 0.0024797916412353516,
+            "min_response_time": 0.0022687911987304688,
+            "max_response_time": 0.0026907920837402344,
+            "median_response_time": 0.0024797916412353516,
+            "status_codes": [
+              401,
+              401
+            ],
+            "errors": []
+          }
+        },
+        "performance_score": 100.0,
+        "recommendations": [],
+        "component_scores": {
+          "api": 100,
+          "frontend": 100,
+          "story_generation": 100,
+          "system": 100
+        },
+        "final_system_info": {
+          "cpu_count": 10,
+          "memory_total_gb": 16.0,
+          "memory_used_gb": 6.41,
+          "memory_percent": 75.3,
+          "disk_total_gb": 460.43,
+          "disk_used_gb": 10.49,
+          "disk_percent": 12.4,
+          "cpu_percent": 12.2
+        }
+      },
+      "Stress Test": {
+        "timestamp": 1757739910.668111,
+        "test_results": [
+          {
+            "test_name": "GET /health",
+            "concurrent_users": 1,
+            "total_requests": 96,
+            "successful_requests": 96,
+            "failed_requests": 0,
+            "avg_response_time": 0.0034737884998321533,
+            "min_response_time": 0.0012538433074951172,
+            "max_response_time": 0.02236628532409668,
+            "requests_per_second": 9.529967089507636,
+            "error_rate": 0.0
+          },
+          {
+            "test_name": "GET /health",
+            "concurrent_users": 5,
+            "total_requests": 460,
+            "successful_requests": 460,
+            "failed_requests": 0,
+            "avg_response_time": 0.006139383627020795,
+            "min_response_time": 0.002321958541870117,
+            "max_response_time": 0.014434099197387695,
+            "requests_per_second": 45.843636874018664,
+            "error_rate": 0.0
+          },
+          {
+            "test_name": "GET /health",
+            "concurrent_users": 10,
+            "total_requests": 880,
+            "successful_requests": 880,
+            "failed_requests": 0,
+            "avg_response_time": 0.009426311200315302,
+            "min_response_time": 0.0030701160430908203,
+            "max_response_time": 0.020610809326171875,
+            "requests_per_second": 87.91396625854854,
+            "error_rate": 0.0
+          },
+          {
+            "test_name": "GET /health",
+            "concurrent_users": 20,
+            "total_requests": 1680,
+            "successful_requests": 1680,
+            "failed_requests": 0,
+            "avg_response_time": 0.014465707398596265,
+            "min_response_time": 0.005498170852661133,
+            "max_response_time": 0.18964695930480957,
+            "requests_per_second": 166.2376166030983,
+            "error_rate": 0.0
+          },
+          {
+            "test_name": "GET /system/status",
+            "concurrent_users": 5,
+            "total_requests": 45,
+            "successful_requests": 45,
+            "failed_requests": 0,
+            "avg_response_time": 1.0167748981051974,
+            "min_response_time": 1.0109999179840088,
+            "max_response_time": 1.0251860618591309,
+            "requests_per_second": 4.462129120822616,
+            "error_rate": 0.0
+          }
+        ],
+        "system_metrics_summary": {
+          "cpu_usage": {
+            "min": 11.4,
+            "max": 76.9,
+            "avg": 23.189285714285713
+          },
+          "memory_usage": {
+            "min": 78.6,
+            "max": 83.9,
+            "avg": 81.34285714285714
+          },
+          "samples_count": 28
+        },
+        "database_performance": {
+          "history_db": {
+            "total_records": 61,
+            "simple_query_time": 0.0006999969482421875,
+            "complex_query_time": 0.00011205673217773438,
+            "status": "healthy"
+          }
+        },
+        "performance_assessment": {
+          "total_tests": 5,
+          "successful_tests": 5,
+          "success_rate": 100.0,
+          "avg_requests_per_second": 62.79746318919915,
+          "avg_response_time": 0.21005601776619237,
+          "avg_error_rate": 0.0
+        },
+        "recommendations": []
+      },
+      "Real Story Test": {
+        "timestamp": 1757739999.196362,
+        "single_story_tests": [
+          {
+            "story_type": "Story 1",
+            "success": false,
+            "error": "Authentication required",
+            "generation_time": 0.012894153594970703,
+            "status_code": 401
+          },
+          {
+            "story_type": "Story 2",
+            "success": false,
+            "error": "Authentication required",
+            "generation_time": 0.008528947830200195,
+            "status_code": 401
+          },
+          {
+            "story_type": "Story 3",
+            "success": false,
+            "error": "Authentication required",
+            "generation_time": 0.010920047760009766,
+            "status_code": 401
+          }
+        ],
+        "concurrent_story_tests": [
+          {
+            "success": false,
+            "generation_time": 0.014854907989501953,
+            "status_code": 401,
+            "response_size": 36
+          },
+          {
+            "success": false,
+            "generation_time": 0.01471567153930664,
+            "status_code": 401,
+            "response_size": 36
+          },
+          {
+            "success": false,
+            "generation_time": 0.011243104934692383,
+            "status_code": 401,
+            "response_size": 36
+          }
+        ],
+        "api_baseline": {
+          "/health": {
+            "avg_time": 0.003998422622680664,
+            "min_time": 0.0027577877044677734,
+            "max_time": 0.006417274475097656,
+            "samples": 5
+          },
+          "/system/status": {
+            "avg_time": 1.012843084335327,
+            "min_time": 1.0090150833129883,
+            "max_time": 1.0148470401763916,
+            "samples": 5
+          },
+          "/characters": {
+            "avg_time": 0.0029682159423828126,
+            "min_time": 0.0027310848236083984,
+            "max_time": 0.003229856491088867,
+            "samples": 5
+          },
+          "/history": {
+            "avg_time": 0.0022522449493408204,
+            "min_time": 0.0018329620361328125,
+            "max_time": 0.002869129180908203,
+            "samples": 5
+          }
+        },
+        "performance_analysis": {
+          "story_generation_analysis": {},
+          "api_comparison": {},
+          "recommendations": [
+            "CRITICAL: No successful story generations - check authentication and AI model integration"
+          ]
+        }
+      },
+      "Frontend Performance": {
+        "timestamp": "2025-09-13T05:16:46.507Z",
+        "testDuration": 35550,
+        "pages": {
+          "Home Page": {
+            "load": {
+              "page": "Home Page",
+              "url": "http://localhost:3000/",
+              "loadTime": 6243,
+              "success": true,
+              "metrics": {},
+              "resourceSizes": {
+                "total": 2973021,
+                "javascript": 2908198,
+                "css": 15425,
+                "resourceCount": 17
+              },
+              "timestamp": "2025-09-13T05:16:57.767Z"
+            },
+            "bundle": {
+              "totalResources": 8,
+              "jsFiles": 5,
+              "cssFiles": 1,
+              "totalSize": 2715579,
+              "jsSize": 2699854,
+              "cssSize": 15425
+            },
+            "memory": {
+              "usedJSHeapSize": 91700000,
+              "totalJSHeapSize": 103000000,
+              "jsHeapSizeLimit": 3760000000
+            },
+            "interaction": {
+              "interactionTime": 79,
+              "success": true
+            }
+          },
+          "Auth Page": {
+            "load": {
+              "page": "Auth Page",
+              "url": "http://localhost:3000/auth",
+              "loadTime": 3021,
+              "success": true,
+              "metrics": {},
+              "resourceSizes": {
+                "total": 2866359,
+                "javascript": 2850634,
+                "css": 15425,
+                "resourceCount": 17
+              },
+              "timestamp": "2025-09-13T05:17:11.162Z"
+            },
+            "bundle": {
+              "totalResources": 8,
+              "jsFiles": 5,
+              "cssFiles": 1,
+              "totalSize": 2851750,
+              "jsSize": 2836025,
+              "cssSize": 15425
+            },
+            "memory": {
+              "usedJSHeapSize": 91700000,
+              "totalJSHeapSize": 103000000,
+              "jsHeapSizeLimit": 3760000000
+            },
+            "interaction": {
+              "interactionTime": 48,
+              "success": true
+            }
+          },
+          "Generate Page": {
+            "load": {
+              "page": "Generate Page",
+              "url": "http://localhost:3000/generate",
+              "loadTime": 307,
+              "success": false,
+              "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/generate\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/generate\", waiting until \"networkidle\"\u001b[22m\n",
+              "timestamp": "2025-09-13T05:17:16.762Z"
+            },
+            "bundle": {
+              "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/generate\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/generate\", waiting until \"networkidle\"\u001b[22m\n"
+            },
+            "memory": {
+              "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/generate\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/generate\", waiting until \"networkidle\"\u001b[22m\n"
+            },
+            "interaction": {
+              "success": false,
+              "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/generate\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/generate\", waiting until \"networkidle\"\u001b[22m\n"
+            }
+          },
+          "Characters Page": {
+            "load": {
+              "page": "Characters Page",
+              "url": "http://localhost:3000/characters",
+              "loadTime": 216,
+              "success": false,
+              "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/characters\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/characters\", waiting until \"networkidle\"\u001b[22m\n",
+              "timestamp": "2025-09-13T05:17:18.666Z"
+            },
+            "bundle": {
+              "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/characters\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/characters\", waiting until \"networkidle\"\u001b[22m\n"
+            },
+            "memory": {
+              "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/characters\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/characters\", waiting until \"networkidle\"\u001b[22m\n"
+            },
+            "interaction": {
+              "success": false,
+              "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/characters\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/characters\", waiting until \"networkidle\"\u001b[22m\n"
+            }
+          },
+          "History Page": {
+            "load": {
+              "page": "History Page",
+              "url": "http://localhost:3000/history",
+              "loadTime": 210,
+              "success": false,
+              "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/history\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/history\", waiting until \"networkidle\"\u001b[22m\n",
+              "timestamp": "2025-09-13T05:17:20.470Z"
+            },
+            "bundle": {
+              "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/history\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/history\", waiting until \"networkidle\"\u001b[22m\n"
+            },
+            "memory": {
+              "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/history\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/history\", waiting until \"networkidle\"\u001b[22m\n"
+            },
+            "interaction": {
+              "success": false,
+              "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/history\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/history\", waiting until \"networkidle\"\u001b[22m\n"
+            }
+          }
+        },
+        "summary": {
+          "totalTests": 5,
+          "successfulTests": 2,
+          "failedTests": 3,
+          "averageLoadTime": 4632,
+          "fastestPage": 3021,
+          "slowestPage": 6243
+        },
+        "recommendations": [
+          "Consider optimizing bundle size - average load time exceeds 2s",
+          "3 pages failed to load - investigate routing or build issues"
+        ]
+      }
+    }
+  },
+  "performance_scores": {
+    "api_performance": 86.7,
+    "frontend_performance": 60.0,
+    "story_generation": 80,
+    "overall": 76.7
+  },
+  "bottleneck_analysis": {
+    "bottlenecks": [
+      {
+        "type": "API Response Time",
+        "location": "system_status",
+        "issue": "Slow response time: 1012.9ms",
+        "priority": "high"
+      },
+      {
+        "type": "Frontend Load Time",
+        "location": "Home Page",
+        "issue": "Slow page load: 6.24s",
+        "priority": "high"
+      },
+      {
+        "type": "Frontend Load Time",
+        "location": "Auth Page",
+        "issue": "Slow page load: 3.02s",
+        "priority": "high"
+      },
+      {
+        "type": "Bundle Size",
+        "location": "Home Page",
+        "issue": "Large bundle: 2651.9KB",
+        "priority": "medium"
+      },
+      {
+        "type": "Bundle Size",
+        "location": "Auth Page",
+        "issue": "Large bundle: 2784.9KB",
+        "priority": "medium"
+      }
+    ],
+    "bottleneck_count": 5,
+    "critical_bottlenecks": 3
+  },
+  "scalability_assessment": {},
+  "recommendations": {
+    "immediate_actions": [
+      "Fix API Response Time: Slow response time: 1012.9ms",
+      "Fix Frontend Load Time: Slow page load: 6.24s",
+      "Fix Frontend Load Time: Slow page load: 3.02s"
+    ],
+    "short_term_improvements": [
+      "Optimize frontend bundle size and implement code splitting",
+      "Implement comprehensive authenticated performance testing"
+    ],
+    "long_term_optimizations": [
+      "Implement comprehensive end-to-end testing with authentication",
+      "Add performance budgets and automated testing in CI/CD pipeline"
+    ]
+  },
+  "production_readiness": {
+    "status": "REQUIRES_OPTIMIZATION",
+    "confidence": "LOW",
+    "summary": "System needs performance optimization before production deployment"
+  }
+}

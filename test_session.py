@@ -1,0 +1,1 @@
+import sys; sys.path.append('.'); from auth_models import AuthService; user = AuthService.authenticate_user('admin@karigorai.com', 'AdminPassword123!'); print('User:', user); session = AuthService.create_session(user['id'], '127.0.0.1', 'test-agent'); print('Session token:', session)

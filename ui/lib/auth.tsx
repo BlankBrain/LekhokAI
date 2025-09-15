@@ -1,101 +1,59 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react'
+// Clerk-only authentication utilities for KarigorAI
+// This file replaces the legacy auth context with Clerk-only patterns
 
-// Types
-export interface User {
-  id: number
-  email: string
-  first_name: string
-  last_name: string
-  username?: string
-  full_name?: string
-  role: 'general_user' | 'organization_user' | 'super_admin'
-  organization_id?: number
-  organization_name?: string
-  status: string
-  is_email_verified: boolean
-  is_active: boolean
-  is_approved: boolean
-  created_at?: string
-  last_login?: string
-  auth_provider?: string
-  preferred_language?: string
-  timezone?: string
-  profile_picture?: string
-  preferences?: Record<string, any>
+import { useUser, useAuth as useClerkAuth } from '@clerk/nextjs'
+
+// Re-export Clerk hooks for consistency
+export { useUser, useAuth } from '@clerk/nextjs'
+
+// Helper function to check user role from Clerk publicMetadata
+export function useUserRole() {
+  const { user } = useUser()
+  const role = user?.publicMetadata?.role as string
+  return role || 'general_user'
 }
 
-export interface AuthState {
-  user: User | null
-  isAuthenticated: boolean
-  isLoading: boolean
-  error: string | null
+// Helper function to check if user is approved
+export function useUserApproval() {
+  const { user } = useUser()
+  const isApproved = user?.publicMetadata?.is_approved as boolean
+  return isApproved || false
 }
 
-export interface LoginCredentials {
-  email: string
-  password: string
+// Helper function to get auth token for API calls
+export async function getAuthToken() {
+  try {
+    // This should be called from a client component with Clerk context
+    if (typeof window === 'undefined') return null
+    
+    const { getToken } = useClerkAuth()
+    return await getToken()
+  } catch (error) {
+    console.error('Error getting auth token:', error)
+    return null
+  }
 }
 
-export interface RegisterData {
-  email: string
-  password: string
-  username: string
-  full_name: string
-  organization_name?: string
-  accept_terms: boolean
-  accept_privacy: boolean
-}
-
-export interface RegisterResponse {
-  message: string
-  user_id?: number
-  email_sent?: boolean
-  action?: 'registration_complete' | 'verification_resent' | 'redirect_to_login'
-  auth_provider?: string
-}
-
-// Context
-interface AuthContextType extends AuthState {
-  login: (credentials: LoginCredentials) => Promise<void>
-  register: (data: RegisterData) => Promise<RegisterResponse>
-  logout: () => Promise<void>
-  updateProfile: (data: Partial<User>) => Promise<void>
-  refreshUser: () => Promise<void>
-  clearError: () => void
-  googleCallback: (code: string, state?: string | null) => Promise<{ success: boolean; error?: string }>
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined)
-
-// API Base URL
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
-
-// Auth Provider Component
-interface AuthProviderProps {
-  children: ReactNode
-}
-
-export function AuthProvider({ children }: AuthProviderProps) {
-  const [state, setState] = useState<AuthState>({
-    user: null,
-    isAuthenticated: false,
-    isLoading: true,
-    error: null,
-  })
-
-  // Helper function to make authenticated API calls
-  const apiCall = useCallback(async (endpoint: string, options: RequestInit = {}) => {
+// Helper function to make authenticated API calls
+export async function makeAuthenticatedRequest(endpoint: string, options: RequestInit = {}) {
+  const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+  
+  try {
+    // Get token using Clerk's getToken method
+    const { getToken } = useClerkAuth()
+    const token = await getToken()
+    
     const headers = {
       'Content-Type': 'application/json',
+      ...(token && { 'Authorization': `Bearer ${token}` }),
       ...options.headers,
     }
 
     const response = await fetch(`${API_BASE}${endpoint}`, {
       ...options,
       headers,
-      credentials: 'include', // Include cookies for session-based auth
     })
 
     if (!response.ok) {
@@ -104,268 +62,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     return response.json()
-  }, [])
-
-  // Check authentication status on mount
-  const checkAuthStatus = useCallback(async () => {
-    try {
-      const response = await apiCall('/auth/profile')
-      setState({
-        user: response.user,
-        isAuthenticated: true,
-        isLoading: false,
-        error: null,
-      })
-    } catch (error) {
-      setState({
-        user: null,
-        isAuthenticated: false,
-        isLoading: false,
-        error: null,
-      })
-    }
-  }, [apiCall])
-
-  useEffect(() => {
-    checkAuthStatus()
-  }, [checkAuthStatus])
-
-  const login = useCallback(async (credentials: LoginCredentials) => {
-    setState(prev => ({ ...prev, isLoading: true, error: null }))
-    
-    try {
-      const response = await fetch(`${API_BASE}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include', // Include cookies
-        body: JSON.stringify(credentials),
-      })
-
-      if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.detail || 'Login failed')
-      }
-
-      const data = await response.json()
-      // No need to store token in localStorage - using cookies
-      
-      setState({
-        user: data.user,
-        isAuthenticated: true,
-        isLoading: false,
-        error: null,
-      })
-    } catch (error) {
-      setState(prev => ({
-        ...prev,
-        isLoading: false,
-        error: error instanceof Error ? error.message : 'Login failed',
-      }))
-      throw error
-    }
-  }, [apiCall])
-
-  const register = useCallback(async (data: RegisterData) => {
-    setState(prev => ({ ...prev, isLoading: true, error: null }))
-    
-    try {
-      const response = await fetch(`${API_BASE}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include', // Include cookies
-        body: JSON.stringify({
-          email: data.email,
-          password: data.password,
-          username: data.username,
-          full_name: data.full_name,
-          organization_name: data.organization_name,
-          privacy_policy_accepted: data.accept_privacy,
-          terms_of_service_accepted: data.accept_terms,
-        }),
-      })
-
-      const result = await response.json()
-
-      if (!response.ok) {
-        // Handle specific error cases
-        if (response.status === 409) {
-          // User already exists
-          throw new Error(result.detail || 'User already exists. Please login instead.')
-        }
-        throw new Error(result.detail || 'Registration failed')
-      }
-
-      setState(prev => ({ ...prev, isLoading: false }))
-      
-      // Return the result so the UI can handle different actions
-      return result
-    } catch (error) {
-      setState(prev => ({
-        ...prev,
-        isLoading: false,
-        error: error instanceof Error ? error.message : 'Registration failed',
-      }))
-      throw error
-    }
-  }, [])
-
-  const logout = useCallback(async () => {
-    try {
-      await apiCall('/auth/logout', { method: 'POST' })
-    } catch (error) {
-      // Continue with logout even if API call fails
-      console.warn('Logout API call failed:', error)
-    } finally {
-      setState({
-        user: null,
-        isAuthenticated: false,
-        isLoading: false,
-        error: null,
-      })
-    }
-  }, [apiCall])
-
-  const refreshUser = useCallback(async () => {
-    try {
-      setState(prev => ({ ...prev, isLoading: true }))
-      const response = await apiCall('/auth/profile')
-      setState(prev => ({
-        ...prev,
-        user: response.user,
-        isAuthenticated: true,
-        isLoading: false,
-        error: null,
-      }))
-    } catch (error) {
-      setState(prev => ({
-        ...prev,
-        user: null,
-        isAuthenticated: false,
-        isLoading: false,
-        error: null,
-      }))
-    }
-  }, [apiCall])
-
-  const updateProfile = useCallback(async (data: Partial<User>) => {
-    setState(prev => ({ ...prev, isLoading: true, error: null }))
-    
-    try {
-      const updatedUser = await apiCall('/auth/profile', {
-        method: 'PUT',
-        body: JSON.stringify(data),
-      })
-
-      setState(prev => ({
-        ...prev,
-        user: updatedUser, // Use the updated user data returned from backend
-        isLoading: false,
-      }))
-    } catch (error) {
-      setState(prev => ({
-        ...prev,
-        isLoading: false,
-        error: error instanceof Error ? error.message : 'Profile update failed',
-      }))
-      throw error
-    }
-  }, [apiCall])
-
-  const clearError = useCallback(() => {
-    setState(prev => ({ ...prev, error: null }))
-  }, [])
-
-  const googleCallback = useCallback(async (code: string, state?: string | null) => {
-    setState(prev => ({ ...prev, isLoading: true, error: null }))
-    
-    try {
-      console.log('Starting Google OAuth callback with code:', code?.substring(0, 10) + '...')
-      
-      const response = await fetch(`${API_BASE}/auth/google/callback`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include', // Include cookies
-        body: JSON.stringify({ 
-          code, 
-          state,
-          privacy_policy_accepted: true,
-          terms_of_service_accepted: true
-        }),
-      })
-
-      console.log('Google OAuth callback response status:', response.status)
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }))
-        console.error('Google OAuth callback error:', errorData)
-        throw new Error(errorData.detail || 'Google sign-in failed')
-      }
-
-      const data = await response.json()
-      console.log('Google OAuth callback success:', { hasUser: !!data.user })
-      
-      // No need to store token in localStorage - using cookies
-      
-      setState({
-        user: data.user,
-        isAuthenticated: true,
-        isLoading: false,
-        error: null,
-      })
-
-      return { success: true }
-    } catch (error) {
-      console.error('Google callback error:', error)
-      
-      let errorMessage = 'Google sign-in failed'
-      if (error instanceof Error) {
-        errorMessage = error.message
-      } else if (typeof error === 'string') {
-        errorMessage = error
-      }
-      
-      setState(prev => ({
-        ...prev,
-        isLoading: false,
-        error: errorMessage,
-      }))
-      
-      return { success: false, error: errorMessage }
-    }
-  }, [apiCall])
-
-  const value: AuthContextType = {
-    ...state,
-    login,
-    register,
-    logout,
-    updateProfile,
-    refreshUser,
-    clearError,
-    googleCallback,
+  } catch (error) {
+    console.error('API request failed:', error)
+    throw error
   }
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
-
-// Custom hook to use auth context
-export function useAuth() {
-  const context = useContext(AuthContext)
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider')
-  }
-  return context
-}
-
-// Hook for protected routes - FIXED infinite loop
-export function useRequireAuth(redirectTo: string = '/auth') {
-  const { isAuthenticated, isLoading, user } = useAuth()
-  
-  useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      window.location.href = redirectTo
-    }
-  }, [isAuthenticated, isLoading, redirectTo])
-
-  return { isAuthenticated, isLoading, user }
-} 

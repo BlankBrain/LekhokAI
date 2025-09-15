@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { 
   BarChart3, 
   TrendingUp, 
@@ -29,8 +29,8 @@ import {
   Eye,
   AlertCircle
 } from 'lucide-react';
-import { ProtectedRoute } from '../../components/ProtectedRoute';
-import { useAuth } from '@/lib/auth';
+import { ClerkProtectedRoute } from '../../components/ClerkProtectedRoute';
+import { useClerkApi } from '@/lib/clerk-utils';
 
 interface DashboardData {
   system_status: {
@@ -80,6 +80,7 @@ interface DashboardData {
 }
 
 export default function AnalyticsPage() {
+  const { apiCall } = useClerkApi();
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
@@ -89,16 +90,15 @@ export default function AnalyticsPage() {
     loadDashboardData();
     
     if (autoRefresh) {
-      const interval = setInterval(loadDashboardData, 30000);
+      const interval = setInterval(loadDashboardData, 120000); // Reduced to 2 minutes
       return () => clearInterval(interval);
     }
-  }, [autoRefresh]);
+  }, [loadDashboardData, autoRefresh]);
 
-  const loadDashboardData = async () => {
+  const loadDashboardData = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await fetch('http://localhost:8000/analytics/dashboard');
-      const data = await response.json();
+      const data = await apiCall('/analytics/dashboard');
       setDashboardData(data);
       setLastUpdated(new Date());
     } catch (error) {
@@ -106,12 +106,11 @@ export default function AnalyticsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [apiCall]);
 
   const exportData = async () => {
     try {
-      const response = await fetch('http://localhost:8000/analytics/export?format=json');
-      const data = await response.json();
+      const data = await apiCall('/analytics/export?format=json');
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -170,7 +169,7 @@ export default function AnalyticsPage() {
   }
 
   return (
-    <ProtectedRoute>
+    <ClerkProtectedRoute>
       <main className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-gold/5">
         <div className="container mx-auto px-4 py-6">
           {/* Compact Header */}
@@ -340,7 +339,7 @@ export default function AnalyticsPage() {
           )}
         </div>
       </main>
-    </ProtectedRoute>
+    </ClerkProtectedRoute>
   );
 }
 

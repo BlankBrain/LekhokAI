@@ -1,0 +1,177 @@
+{
+  "timestamp": 1757739337.244185,
+  "system_info": {
+    "cpu_count": 10,
+    "memory_total_gb": 16.0,
+    "memory_used_gb": 6.22,
+    "memory_percent": 75.4,
+    "disk_total_gb": 460.43,
+    "disk_used_gb": 10.49,
+    "disk_percent": 12.4,
+    "cpu_percent": 10.9
+  },
+  "api_tests": {
+    "health": {
+      "endpoint": "/health",
+      "method": "GET",
+      "iterations": 5,
+      "success_rate": 1.0,
+      "avg_response_time": 0.010034704208374023,
+      "min_response_time": 0.002791166305541992,
+      "max_response_time": 0.03056788444519043,
+      "median_response_time": 0.005023002624511719,
+      "status_codes": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errors": []
+    },
+    "characters": {
+      "endpoint": "/characters",
+      "method": "GET",
+      "iterations": 5,
+      "success_rate": 1.0,
+      "avg_response_time": 0.002432394027709961,
+      "min_response_time": 0.002228975296020508,
+      "max_response_time": 0.0027620792388916016,
+      "median_response_time": 0.002377033233642578,
+      "status_codes": [
+        401,
+        401,
+        401,
+        401,
+        401
+      ],
+      "errors": []
+    },
+    "history": {
+      "endpoint": "/history",
+      "method": "GET",
+      "iterations": 5,
+      "success_rate": 1.0,
+      "avg_response_time": 0.0023243904113769533,
+      "min_response_time": 0.002125978469848633,
+      "max_response_time": 0.0025339126586914062,
+      "median_response_time": 0.002285003662109375,
+      "status_codes": [
+        401,
+        401,
+        401,
+        401,
+        401
+      ],
+      "errors": []
+    },
+    "system_status": {
+      "endpoint": "/system/status",
+      "method": "GET",
+      "iterations": 5,
+      "success_rate": 1.0,
+      "avg_response_time": 1.0128632068634034,
+      "min_response_time": 1.0112988948822021,
+      "max_response_time": 1.0139400959014893,
+      "median_response_time": 1.0131409168243408,
+      "status_codes": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errors": []
+    }
+  },
+  "frontend_tests": {
+    "success": true,
+    "load_time": 0.17630720138549805,
+    "status_code": 200,
+    "response_size": 31121,
+    "response_time_score": "excellent"
+  },
+  "database_tests": {
+    "history_read": {
+      "endpoint": "/history",
+      "method": "GET",
+      "iterations": 3,
+      "success_rate": 1.0,
+      "avg_response_time": 0.0028231143951416016,
+      "min_response_time": 0.002109050750732422,
+      "max_response_time": 0.003720998764038086,
+      "median_response_time": 0.002639293670654297,
+      "status_codes": [
+        401,
+        401,
+        401
+      ],
+      "errors": []
+    },
+    "characters_read": {
+      "endpoint": "/characters",
+      "method": "GET",
+      "iterations": 3,
+      "success_rate": 1.0,
+      "avg_response_time": 0.0018738110860188801,
+      "min_response_time": 0.0018048286437988281,
+      "max_response_time": 0.0019588470458984375,
+      "median_response_time": 0.001857757568359375,
+      "status_codes": [
+        401,
+        401,
+        401
+      ],
+      "errors": []
+    }
+  },
+  "story_generation_tests": {
+    "single_generation": {
+      "endpoint": "/generate",
+      "method": "POST",
+      "iterations": 1,
+      "success_rate": 1.0,
+      "avg_response_time": 0.0018558502197265625,
+      "min_response_time": 0.0018558502197265625,
+      "max_response_time": 0.0018558502197265625,
+      "median_response_time": 0.0018558502197265625,
+      "status_codes": [
+        401
+      ],
+      "errors": []
+    },
+    "quick_generations": {
+      "endpoint": "/generate",
+      "method": "POST",
+      "iterations": 2,
+      "success_rate": 1.0,
+      "avg_response_time": 0.0024797916412353516,
+      "min_response_time": 0.0022687911987304688,
+      "max_response_time": 0.0026907920837402344,
+      "median_response_time": 0.0024797916412353516,
+      "status_codes": [
+        401,
+        401
+      ],
+      "errors": []
+    }
+  },
+  "performance_score": 100.0,
+  "recommendations": [],
+  "component_scores": {
+    "api": 100,
+    "frontend": 100,
+    "story_generation": 100,
+    "system": 100
+  },
+  "final_system_info": {
+    "cpu_count": 10,
+    "memory_total_gb": 16.0,
+    "memory_used_gb": 6.41,
+    "memory_percent": 75.3,
+    "disk_total_gb": 460.43,
+    "disk_used_gb": 10.49,
+    "disk_percent": 12.4,
+    "cpu_percent": 12.2
+  }
+}

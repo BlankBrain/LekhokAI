@@ -1,0 +1,33 @@
+{
+  "name": "lekhok",
+  "version": "1.0.0",
+  "description": "A modular AI agent system that generates stories and image prompts based on character personas. The system uses a combination of RAG (Retrieval-Augmented Generation) and LLM techniques to create contextually relevant content while maintaining character consistency.",
+  "main": "browser_console_test.js",
+  "directories": {
+    "test": "tests"
+  },
+  "dependencies": {
+    "csstype": "^3.1.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "scheduler": "^0.26.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BlankBrain/LekhokAI.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/BlankBrain/LekhokAI/issues"
+  },
+  "homepage": "https://github.com/BlankBrain/LekhokAI#readme"
+}

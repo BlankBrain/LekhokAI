@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test From Browser Like Next.js</title>
+</head>
+<body>
+    <h1>Testing Authentication Exactly Like Next.js</h1>
+    
+    <form id="loginForm">
+        <input type="email" id="email" value="testuser@karigorai.com" />
+        <input type="password" id="password" value="TestPassword123!" />
+        <button type="submit">Login</button>
+    </form>
+    
+    <div id="result"></div>
+    
+    <script>
+        // Exactly mimicking the Next.js auth.tsx code
+        const API_BASE = 'http://localhost:8000';
+        
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            console.log('Attempting login with:', { email, password });
+            
+            try {
+                // This is exactly how the React app does it
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include', // Include cookies
+                    body: JSON.stringify({ email, password }),
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response OK:', response.ok);
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Login failed');
+                }
+                
+                const data = await response.json();
+                
+                // Store session token in localStorage for API calls
+                if (data.session_token) {
+                    localStorage.setItem('session_token', data.session_token);
+                }
+                
+                document.getElementById('result').innerHTML = `
+                    <h2 style="color: green;">✅ Login Successful!</h2>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+                
+            } catch (error) {
+                console.error('Login error:', error);
+                document.getElementById('result').innerHTML = `
+                    <h2 style="color: red;">❌ Login Failed</h2>
+                    <p>${error.message}</p>
+                `;
+            }
+        });
+        
+        // Auto-submit the form after page load for testing
+        setTimeout(() => {
+            document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+        }, 1000);
+    </script>
+</body>
+</html>

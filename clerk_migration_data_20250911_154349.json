@@ -1,0 +1,330 @@
+{
+  "migration_info": {
+    "source": "KarigorAI Backend Auth",
+    "total_users": 16,
+    "migration_date": "2025-09-11T09:43:49.653303",
+    "clerk_project": "KarigorAI"
+  },
+  "users": [
+    {
+      "email_address": "technoagrobd@gmail.com",
+      "first_name": "Mehedi",
+      "last_name": "Hasan",
+      "username": "technoagrobd",
+      "public_metadata": {
+        "role": "super_admin",
+        "is_approved": true,
+        "organization_id": null,
+        "migrated_from_backend": true,
+        "backend_user_id": 1,
+        "preferred_language": "en",
+        "timezone": "UTC",
+        "migration_date": "2025-09-11T09:43:49.652993"
+      },
+      "private_metadata": {
+        "backend_created_at": "2025-06-09T09:24:39.287301",
+        "last_backend_login": "2025-07-17T17:09:35.879422"
+      }
+    },
+    {
+      "email_address": "test@example.com",
+      "first_name": "Test",
+      "last_name": "User",
+      "username": "test",
+      "public_metadata": {
+        "role": "general_user",
+        "is_approved": false,
+        "organization_id": null,
+        "migrated_from_backend": true,
+        "backend_user_id": 2,
+        "preferred_language": "en",
+        "timezone": "UTC",
+        "migration_date": "2025-09-11T09:43:49.653182"
+      },
+      "private_metadata": {
+        "backend_created_at": "2025-06-09T11:17:38.700961",
+        "last_backend_login": null
+      }
+    },
+    {
+      "email_address": "swift.mehedihasan@gmail.com",
+      "first_name": "Mehedi",
+      "last_name": "Hasan",
+      "username": "swiftmehedihasan",
+      "public_metadata": {
+        "role": "general_user",
+        "is_approved": false,
+        "organization_id": null,
+        "migrated_from_backend": true,
+        "backend_user_id": 3,
+        "preferred_language": "en",
+        "timezone": "UTC",
+        "migration_date": "2025-09-11T09:43:49.653185"
+      },
+      "private_metadata": {
+        "backend_created_at": "2025-06-10T06:44:23.532710",
+        "last_backend_login": null
+      }
+    },
+    {
+      "email_address": "dambearsark@gmail.com",
+      "first_name": "Mehedi",
+      "last_name": "Hasan",
+      "username": "dambearsark",
+      "public_metadata": {
+        "role": "general_user",
+        "is_approved": false,
+        "organization_id": null,
+        "migrated_from_backend": true,
+        "backend_user_id": 4,
+        "preferred_language": "en",
+        "timezone": "UTC",
+        "migration_date": "2025-09-11T09:43:49.653186"
+      },
+      "private_metadata": {
+        "backend_created_at": "2025-06-10T07:06:34.373336",
+        "last_backend_login": null
+      }
+    },
+    {
+      "email_address": "mehedihasan290@outlook.com",
+      "first_name": "Md. Mehedi",
+      "last_name": "Hasan",
+      "username": "mehedihasan290",
+      "public_metadata": {
+        "role": "super_admin",
+        "is_approved": true,
+        "organization_id": 1,
+        "migrated_from_backend": true,
+        "backend_user_id": 5,
+        "preferred_language": "en",
+        "timezone": "UTC",
+        "migration_date": "2025-09-11T09:43:49.653188"
+      },
+      "private_metadata": {
+        "backend_created_at": "2025-06-10T07:31:14.610935",
+        "last_backend_login": "2025-06-15T14:21:21.611144"
+      }
+    },
+    {
+      "email_address": "testuser@example.com",
+      "first_name": "Test",
+      "last_name": "User",
+      "username": "testuser",
+      "public_metadata": {
+        "role": "general_user",
+        "is_approved": true,
+        "organization_id": 2,
+        "migrated_from_backend": true,
+        "backend_user_id": 6,
+        "preferred_language": "en",
+        "timezone": "UTC",
+        "migration_date": "2025-09-11T09:43:49.653189"
+      },
+      "private_metadata": {
+        "backend_created_at": "2025-06-11T10:13:44.372319",
+        "last_backend_login": "2025-07-17T17:09:20.503038"
+      }
+    },
+    {
+      "email_address": "mehedi@example.com",
+      "first_name": "Md.",
+      "last_name": "Mehedi Hasan",
+      "username": "mehedi",
+      "public_metadata": {
+        "role": "general_user",
+        "is_approved": true,
+        "organization_id": 1,
+        "migrated_from_backend": true,
+        "backend_user_id": 7,
+        "preferred_language": "en",
+        "timezone": "UTC",
+        "migration_date": "2025-09-11T09:43:49.653191"
+      },
+      "private_metadata": {
+        "backend_created_at": "2025-06-11T10:32:11.160214",
+        "last_backend_login": "2025-07-17T17:09:20.785087"
+      }
+    },
+    {
+      "email_address": "test@karigorai.com",
+      "first_name": "Test",
+      "last_name": "User",
+      "username": "test",
+      "public_metadata": {
+        "role": "general_user",
+        "is_approved": true,
+        "organization_id": 2,
+        "migrated_from_backend": true,
+        "backend_user_id": 8,
+        "preferred_language": "en",
+        "timezone": "UTC",
+        "migration_date": "2025-09-11T09:43:49.653194"
+      },
+      "private_metadata": {
+        "backend_created_at": "2025-06-19T17:51:41.243517",
+        "last_backend_login": "2025-06-21T12:13:23.613921"
+      }
+    },
+    {
+      "email_address": "admin@karigorai.com",
+      "first_name": "Admin",
+      "last_name": "User",
+      "username": "admin",
+      "public_metadata": {
+        "role": "super_admin",
+        "is_approved": true,
+        "organization_id": 3,
+        "migrated_from_backend": true,
+        "backend_user_id": 9,
+        "preferred_language": "en",
+        "timezone": "UTC",
+        "migration_date": "2025-09-11T09:43:49.653195"
+      },
+      "private_metadata": {
+        "backend_created_at": "2025-06-19T17:51:41.528729",
+        "last_backend_login": "2025-09-10T08:14:47.579380"
+      }
+    },
+    {
+      "email_address": "demo@karigorai.com",
+      "first_name": "Demo",
+      "last_name": "User",
+      "username": "demo",
+      "public_metadata": {
+        "role": "organization_user",
+        "is_approved": true,
+        "organization_id": 4,
+        "migrated_from_backend": true,
+        "backend_user_id": 10,
+        "preferred_language": "en",
+        "timezone": "UTC",
+        "migration_date": "2025-09-11T09:43:49.653197"
+      },
+      "private_metadata": {
+        "backend_created_at": "2025-06-19T17:51:41.812495",
+        "last_backend_login": "2025-06-19T18:33:59.287910"
+      }
+    },
+    {
+      "email_address": "admin@easital.com",
+      "first_name": "Easital",
+      "last_name": "Name",
+      "username": "admin",
+      "public_metadata": {
+        "role": "general_user",
+        "is_approved": true,
+        "organization_id": 5,
+        "migrated_from_backend": true,
+        "backend_user_id": 11,
+        "preferred_language": "en",
+        "timezone": "UTC",
+        "migration_date": "2025-09-11T09:43:49.653199"
+      },
+      "private_metadata": {
+        "backend_created_at": "2025-06-19T18:22:23.893754",
+        "last_backend_login": null
+      }
+    },
+    {
+      "email_address": "testuser@karigorai.com",
+      "first_name": "User",
+      "last_name": "Name",
+      "username": "testuser",
+      "public_metadata": {
+        "role": "general_user",
+        "is_approved": true,
+        "organization_id": null,
+        "migrated_from_backend": true,
+        "backend_user_id": 12,
+        "preferred_language": "en",
+        "timezone": "UTC",
+        "migration_date": "2025-09-11T09:43:49.653200"
+      },
+      "private_metadata": {
+        "backend_created_at": "2025-09-10T13:47:45.581138",
+        "last_backend_login": "2025-09-10T08:39:01.309450"
+      }
+    },
+    {
+      "email_address": "test@clerk.user",
+      "first_name": "Clerk",
+      "last_name": "User",
+      "username": "test",
+      "public_metadata": {
+        "role": "general_user",
+        "is_approved": false,
+        "organization_id": null,
+        "migrated_from_backend": true,
+        "backend_user_id": 13,
+        "preferred_language": "en",
+        "timezone": "UTC",
+        "migration_date": "2025-09-11T09:43:49.653201"
+      },
+      "private_metadata": {
+        "backend_created_at": "2025-09-11 09:16:43",
+        "last_backend_login": "2025-09-11 09:17:13"
+      }
+    },
+    {
+      "email_address": "newtest@clerk.user",
+      "first_name": "Clerk",
+      "last_name": "User",
+      "username": "newtest",
+      "public_metadata": {
+        "role": "general_user",
+        "is_approved": true,
+        "organization_id": null,
+        "migrated_from_backend": true,
+        "backend_user_id": 14,
+        "preferred_language": "en",
+        "timezone": "UTC",
+        "migration_date": "2025-09-11T09:43:49.653203"
+      },
+      "private_metadata": {
+        "backend_created_at": "2025-09-11 09:18:24",
+        "last_backend_login": "2025-09-11 09:18:24"
+      }
+    },
+    {
+      "email_address": "testuser@clerk.user",
+      "first_name": "Clerk",
+      "last_name": "User",
+      "username": "testuser",
+      "public_metadata": {
+        "role": "general_user",
+        "is_approved": true,
+        "organization_id": null,
+        "migrated_from_backend": true,
+        "backend_user_id": 15,
+        "preferred_language": "en",
+        "timezone": "UTC",
+        "migration_date": "2025-09-11T09:43:49.653216"
+      },
+      "private_metadata": {
+        "backend_created_at": "2025-09-11 09:19:06",
+        "last_backend_login": "2025-09-11 09:19:06"
+      }
+    },
+    {
+      "email_address": "admin@clerk.user",
+      "first_name": "Clerk",
+      "last_name": "User",
+      "username": "admin",
+      "public_metadata": {
+        "role": "general_user",
+        "is_approved": true,
+        "organization_id": null,
+        "migrated_from_backend": true,
+        "backend_user_id": 16,
+        "preferred_language": "en",
+        "timezone": "UTC",
+        "migration_date": "2025-09-11T09:43:49.653218"
+      },
+      "private_metadata": {
+        "backend_created_at": "2025-09-11 09:19:20",
+        "last_backend_login": "2025-09-11 09:19:20"
+      }
+    }
+  ]
+}

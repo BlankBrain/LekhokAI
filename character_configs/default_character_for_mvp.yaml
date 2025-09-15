@@ -1,0 +1,22 @@
+name: "Default MVP Character"
+description: "Default character for iOS mobile app deployment"
+persona_file: "default_character_for_mvp.txt"
+
+generation_settings:
+  temperature: 0.7
+  max_tokens: 500
+  top_p: 0.9
+  
+style_preferences:
+  tone: "engaging"
+  length: "medium"
+  creativity: "balanced"
+  
+content_guidelines:
+  - "Generate engaging and creative stories"
+  - "Keep content appropriate for all audiences"
+  - "Focus on imaginative and inspiring narratives"
+  - "Create vivid but concise image prompts"
+  
+default_character: true
+ios_optimized: true 

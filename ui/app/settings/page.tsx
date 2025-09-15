@@ -1,75 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { ProtectedRoute } from '../../components/ProtectedRoute';
-import { useAuth } from '@/lib/auth';
-import { 
-  Shield, 
-  Zap, 
-  BookOpen, 
-  Image, 
-  Activity, 
-  BarChart3, 
-  Settings2,
-  ChevronDown,
-  ChevronRight,
-  Save,
-  RefreshCw,
-  AlertCircle,
-  CheckCircle,
-  Eye,
-  EyeOff,
-  Download,
-  Upload,
-  Lock,
-  Unlock,
-  Key,
-  Monitor,
-  Database,
-  Clock,
-  Cpu,
-  HardDrive,
-  Network,
-  Bell,
-  Mail,
-  Slack,
-  Github,
-  Bug,
-  Palette,
-  Brush,
-  FileText,
-  Filter,
-  Sliders,
-  Target,
-  Camera,
-  Video,
-  Mic,
-  Volume2,
-  Play,
-  Pause,
-  SkipForward,
-  RotateCcw,
-  Power,
-  Wifi,
-  WifiOff,
-  Globe,
-  Server,
-  Cloud,
-  HardDriveIcon,
-  MemoryStick,
-  Gauge,
-  TrendingUp,
-  Users,
-  UserCheck,
-  Archive,
-  Trash2,
-  Download as DownloadIcon,
-  ExternalLink,
-  Brain,
-  Layers,
-  Sparkles,
-  X
-} from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { ClerkProtectedRoute } from '../../components/ClerkProtectedRoute';
+import { useClerkApi } from '@/lib/clerk-utils';
+import * as Icons from 'lucide-react';
 
 interface SettingsSection {
   id: string;
@@ -117,9 +51,9 @@ const Toast: React.FC<ToastProps> = ({ message, type, visible, onClose }) => {
           type === 'success' ? 'bg-green-100' : 'bg-red-100'
         }`}>
           {type === 'success' ? (
-            <CheckCircle className="w-5 h-5 text-green-600" />
+            <Icons.CheckCircle className="w-5 h-5 text-green-600" />
           ) : (
-            <AlertCircle className="w-5 h-5 text-red-600" />
+            <Icons.AlertCircle className="w-5 h-5 text-red-600" />
           )}
         </div>
         <span className="font-medium">{message}</span>
@@ -137,11 +71,12 @@ const Toast: React.FC<ToastProps> = ({ message, type, visible, onClose }) => {
 };
 
 function SettingsPageContent() {
+  const { apiCall } = useClerkApi();
   const [sections, setSections] = useState<SettingsSection[]>([
     {
       id: 'safety',
       title: 'Safety & Content Controls',
-      icon: <Shield className="w-5 h-5" />,
+      icon: <Icons.Shield className="w-5 h-5" />,
       description: 'Content filtering, moderation, and compliance settings',
       expanded: false,
       color: 'from-red-500 to-red-600',
@@ -150,7 +85,7 @@ function SettingsPageContent() {
     {
       id: 'story-generation',
       title: 'Story Generation',
-      icon: <BookOpen className="w-5 h-5" />,
+      icon: <Icons.BookOpen className="w-5 h-5" />,
       description: 'Story style, structure, and quality configuration',
       expanded: false,
       color: 'from-blue-500 to-blue-600',
@@ -159,7 +94,7 @@ function SettingsPageContent() {
     {
       id: 'image-generation',
       title: 'Image Generation',
-      icon: <Image className="w-5 h-5" />,
+      icon: <Icons.Image className="w-5 h-5" />,
       description: 'Image quality, content filters, and generation options',
       expanded: false,
       color: 'from-purple-500 to-purple-600',
@@ -168,7 +103,7 @@ function SettingsPageContent() {
     {
       id: 'ai',
       title: 'AI Engine Settings',
-      icon: <Brain className="w-5 h-5" />,
+      icon: <Icons.Brain className="w-5 h-5" />,
       description: 'Core AI model configuration and optimization',
       expanded: false,
       color: 'from-pink-500 to-pink-600',
@@ -177,7 +112,7 @@ function SettingsPageContent() {
     {
       id: 'performance',
       title: 'Performance & Reliability',
-      icon: <Zap className="w-5 h-5" />,
+      icon: <Icons.Zap className="w-5 h-5" />,
       description: 'Caching, rate limiting, and system optimization',
       expanded: false,
       color: 'from-yellow-500 to-yellow-600',
@@ -186,7 +121,7 @@ function SettingsPageContent() {
     {
       id: 'system',
       title: 'System & Monitoring',
-      icon: <Activity className="w-5 h-5" />,
+      icon: <Icons.Activity className="w-5 h-5" />,
       description: 'Logging, monitoring, and notification settings',
       expanded: false,
       color: 'from-green-500 to-green-600',
@@ -195,7 +130,7 @@ function SettingsPageContent() {
     {
       id: 'analytics',
       title: 'Analytics Dashboard',
-      icon: <BarChart3 className="w-5 h-5" />,
+      icon: <Icons.BarChart3 className="w-5 h-5" />,
       description: 'Usage tracking, reports, and data collection',
       expanded: false,
       color: 'from-indigo-500 to-indigo-600',
@@ -204,7 +139,7 @@ function SettingsPageContent() {
     {
       id: 'developer',
       title: 'Developer Options',
-      icon: <Settings2 className="w-5 h-5" />,
+      icon: <Icons.Settings2 className="w-5 h-5" />,
       description: 'Debug mode, API settings, and experimental features',
       expanded: false,
       color: 'from-gray-500 to-gray-600',
@@ -261,29 +196,43 @@ function SettingsPageContent() {
     setToast(prev => ({ ...prev, visible: false }));
   };
 
+  const loadSystemStatus = useCallback(async () => {
+    try {
+      const status = await apiCall('/system/status');
+      // Validate the response structure
+      if (status && status.system && status.application) {
+        setSystemStatus(status);
+      } else {
+        console.warn('Invalid system status structure received');
+        setSystemStatus(null);
+      }
+    } catch (error) {
+      console.error('Failed to load system status:', error);
+      setSystemStatus(null);
+    }
+  }, [apiCall]);
+
   useEffect(() => {
     loadAllSettings();
     loadSystemStatus();
-    const interval = setInterval(loadSystemStatus, 30000);
+    const interval = setInterval(loadSystemStatus, 120000); // Reduced to 2 minutes
     return () => clearInterval(interval);
-  }, []);
+  }, [loadSystemStatus]);
 
   const loadAllSettings = async () => {
     try {
       setLoading(true);
-      const responses = await Promise.all([
-        fetch('http://localhost:8000/settings/safety'),
-        fetch('http://localhost:8000/settings/performance'),
-        fetch('http://localhost:8000/settings/story-generation'),
-        fetch('http://localhost:8000/settings/image-generation'),
-        fetch('http://localhost:8000/settings/system'),
-        fetch('http://localhost:8000/settings/analytics'),
-        fetch('http://localhost:8000/settings/developer'),
-        fetch('http://localhost:8000/settings/ai'),
-        fetch('http://localhost:8000/api-key')
+      const data = await Promise.all([
+        apiCall('/settings/safety'),
+        apiCall('/settings/performance'),
+        apiCall('/settings/story-generation'),
+        apiCall('/settings/image-generation'),
+        apiCall('/settings/system'),
+        apiCall('/settings/analytics'),
+        apiCall('/settings/developer'),
+        apiCall('/settings/ai'),
+        apiCall('/api-key')
       ]);
-
-      const data = await Promise.all(responses.map(r => r.json()));
       
       setConfigData({
         safety: data[0].safety || {},
@@ -304,16 +253,6 @@ function SettingsPageContent() {
       showToast('Failed to load settings', 'error');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const loadSystemStatus = async () => {
-    try {
-      const response = await fetch('http://localhost:8000/system/status');
-      const status = await response.json();
-      setSystemStatus(status);
-    } catch (error) {
-      console.error('Failed to load system status:', error);
     }
   };
 
@@ -345,17 +284,12 @@ function SettingsPageContent() {
         dataKey = 'ai_settings';
       }
       
-      const response = await fetch(`http://localhost:8000/settings/${endpoint}`, {
+      await apiCall(`/settings/${endpoint}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ [dataKey]: configData[sectionId] })
       });
 
-      if (response.ok) {
-        setSaveStatus('success');
-      } else {
-        setSaveStatus('error');
-      }
+      setSaveStatus('success');
     } catch (error) {
       setSaveStatus('error');
       console.error('Failed to save settings:', error);
@@ -367,13 +301,11 @@ function SettingsPageContent() {
   const saveApiKey = async () => {
     try {
       setSaving(true);
-      const response = await fetch('http://localhost:8000/api-key', {
+      const result = await apiCall('/api-key', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ api_key: apiKey })
       });
 
-      const result = await response.json();
       if (result.success) {
         setSaveStatus('success');
       } else {
@@ -389,8 +321,7 @@ function SettingsPageContent() {
 
   const exportSettings = async () => {
     try {
-      const response = await fetch('http://localhost:8000/analytics/export?format=json');
-      const data = await response.json();
+      const data = await apiCall('/analytics/export?format=json');
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -410,11 +341,11 @@ function SettingsPageContent() {
     : sections.filter(section => section.category === activeCategory);
 
   const categories = [
-    { id: 'all', label: 'All Settings', icon: <Layers className="w-4 h-4" /> },
-    { id: 'core', label: 'Core', icon: <Shield className="w-4 h-4" /> },
-    { id: 'ai', label: 'AI Engine', icon: <Brain className="w-4 h-4" /> },
-    { id: 'system', label: 'System', icon: <Activity className="w-4 h-4" /> },
-    { id: 'advanced', label: 'Advanced', icon: <Settings2 className="w-4 h-4" /> }
+    { id: 'all', label: 'All Settings', icon: <Icons.Layers className="w-4 h-4" /> },
+    { id: 'core', label: 'Core', icon: <Icons.Shield className="w-4 h-4" /> },
+    { id: 'ai', label: 'AI Engine', icon: <Icons.Brain className="w-4 h-4" /> },
+    { id: 'system', label: 'System', icon: <Icons.Activity className="w-4 h-4" /> },
+    { id: 'advanced', label: 'Advanced', icon: <Icons.Settings2 className="w-4 h-4" /> }
   ];
 
   if (loading) {
@@ -424,7 +355,7 @@ function SettingsPageContent() {
           <div className="flex items-center justify-center h-96">
             <div className="flex flex-col items-center gap-6 glass border border-white/30 rounded-xl p-12">
               <div className="relative">
-                <RefreshCw className="w-12 h-12 animate-spin text-techno" />
+                <Icons.RefreshCw className="w-12 h-12 animate-spin text-techno" />
                 <div className="absolute inset-0 w-12 h-12 border-2 border-techno/20 rounded-full animate-pulse"></div>
               </div>
               <div className="text-center">
@@ -454,7 +385,7 @@ function SettingsPageContent() {
           <div className="mb-4 lg:mb-0">
             <div className="flex items-center gap-3 mb-2">
               <div className="p-2 rounded-xl bg-gradient-to-r from-techno to-techno/80 text-white">
-                <Settings2 className="w-6 h-6" />
+                <Icons.Settings2 className="w-6 h-6" />
               </div>
               <div>
                 <h1 className="text-3xl font-black text-techno">System Configuration</h1>
@@ -483,22 +414,22 @@ function SettingsPageContent() {
         </div>
 
         {/* System Status Overview */}
-        {systemStatus && (
+        {systemStatus && systemStatus.system && systemStatus.application && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             <div className="glass border border-white/30 rounded-xl p-4 hover:shadow-lg transition-all">
               <div className="flex items-center justify-between mb-3">
                 <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 text-white">
-                  <Cpu className="w-5 h-5" />
+                  <Icons.Cpu className="w-5 h-5" />
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-bold text-techno">{systemStatus.system.cpu_percent?.toFixed(1)}%</p>
+                  <p className="text-2xl font-bold text-techno">{systemStatus.system?.cpu_percent?.toFixed(1) || '0'}%</p>
                   <p className="text-xs text-techno/60">CPU Usage</p>
                 </div>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div 
                   className="bg-gradient-to-r from-blue-500 to-blue-600 h-2 rounded-full transition-all duration-300"
-                  style={{ width: `${systemStatus.system.cpu_percent}%` }}
+                  style={{ width: `${systemStatus.system?.cpu_percent || 0}%` }}
                 ></div>
               </div>
             </div>
@@ -506,17 +437,17 @@ function SettingsPageContent() {
             <div className="glass border border-white/30 rounded-xl p-4 hover:shadow-lg transition-all">
               <div className="flex items-center justify-between mb-3">
                 <div className="p-2 rounded-lg bg-gradient-to-r from-green-500 to-green-600 text-white">
-                  <MemoryStick className="w-5 h-5" />
+                  <Icons.MemoryStick className="w-5 h-5" />
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-bold text-techno">{systemStatus.system.memory_percent?.toFixed(1)}%</p>
+                  <p className="text-2xl font-bold text-techno">{systemStatus.system?.memory_percent?.toFixed(1) || '0'}%</p>
                   <p className="text-xs text-techno/60">Memory</p>
                 </div>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div 
                   className="bg-gradient-to-r from-green-500 to-green-600 h-2 rounded-full transition-all duration-300"
-                  style={{ width: `${systemStatus.system.memory_percent}%` }}
+                  style={{ width: `${systemStatus.system?.memory_percent || 0}%` }}
                 ></div>
               </div>
             </div>
@@ -524,10 +455,10 @@ function SettingsPageContent() {
             <div className="glass border border-white/30 rounded-xl p-4 hover:shadow-lg transition-all">
               <div className="flex items-center justify-between mb-3">
                 <div className="p-2 rounded-lg bg-gradient-to-r from-purple-500 to-purple-600 text-white">
-                  <Globe className="w-5 h-5" />
+                  <Icons.Globe className="w-5 h-5" />
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-bold text-techno">{systemStatus.application.total_requests}</p>
+                  <p className="text-2xl font-bold text-techno">{systemStatus.application?.total_requests || 0}</p>
                   <p className="text-xs text-techno/60">Requests</p>
                 </div>
               </div>
@@ -537,10 +468,10 @@ function SettingsPageContent() {
             <div className="glass border border-white/30 rounded-xl p-4 hover:shadow-lg transition-all">
               <div className="flex items-center justify-between mb-3">
                 <div className="p-2 rounded-lg bg-gradient-to-r from-orange-500 to-orange-600 text-white">
-                  <Sparkles className="w-5 h-5" />
+                  <Icons.Sparkles className="w-5 h-5" />
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-bold text-techno">{systemStatus.application.total_generations}</p>
+                  <p className="text-2xl font-bold text-techno">{systemStatus.application?.total_generations || 0}</p>
                   <p className="text-xs text-techno/60">Stories</p>
                 </div>
               </div>
@@ -553,7 +484,7 @@ function SettingsPageContent() {
         <div className="glass border border-white/30 rounded-xl p-6 mb-8">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-3 rounded-xl bg-gradient-to-r from-gold to-gold/80 text-white">
-              <Key className="w-6 h-6" />
+              <Icons.Key className="w-6 h-6" />
             </div>
             <div>
               <h3 className="text-xl font-semibold text-techno">API Configuration</h3>
@@ -574,7 +505,7 @@ function SettingsPageContent() {
                 onClick={() => setApiKeyVisible(!apiKeyVisible)}
                 className="absolute right-4 top-1/2 transform -translate-y-1/2 text-techno/40 hover:text-techno/60 transition-colors"
               >
-                {apiKeyVisible ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                {apiKeyVisible ? <Icons.EyeOff className="w-5 h-5" /> : <Icons.Eye className="w-5 h-5" />}
               </button>
             </div>
             <div className="flex gap-3">
@@ -583,14 +514,14 @@ function SettingsPageContent() {
                 disabled={saving}
                 className="px-6 py-3 bg-gradient-to-r from-gold to-gold/90 text-white rounded-xl hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 font-medium"
               >
-                {saving ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                {saving ? <Icons.RefreshCw className="w-4 h-4 animate-spin" /> : <Icons.Save className="w-4 h-4" />}
                 Save Key
               </button>
               <button
                 onClick={exportSettings}
                 className="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl hover:shadow-lg transition-all flex items-center gap-2 font-medium"
               >
-                <DownloadIcon className="w-4 h-4" />
+                <Icons.Download className="w-4 h-4" />
                 Export
               </button>
             </div>
@@ -623,7 +554,7 @@ function SettingsPageContent() {
                     disabled={saving}
                     className="px-4 py-2 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-lg hover:shadow-lg transition-all disabled:opacity-50 flex items-center gap-2 text-sm font-medium"
                   >
-                    {saving ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3" />}
+                    {saving ? <Icons.RefreshCw className="w-3 h-3 animate-spin" /> : <Icons.Save className="w-3 h-3" />}
                     Save
                   </button>
                   <button
@@ -631,8 +562,8 @@ function SettingsPageContent() {
                     className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
                   >
                     {section.expanded ? 
-                      <ChevronDown className="w-5 h-5 text-techno/60" /> : 
-                      <ChevronRight className="w-5 h-5 text-techno/60" />
+                      <Icons.ChevronDown className="w-5 h-5 text-techno/60" /> : 
+                      <Icons.ChevronRight className="w-5 h-5 text-techno/60" />
                     }
                   </button>
                 </div>
@@ -654,7 +585,7 @@ function SettingsPageContent() {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="p-3 rounded-xl bg-gradient-to-r from-green-500 to-green-600 text-white">
-                <Activity className="w-6 h-6" />
+                <Icons.Activity className="w-6 h-6" />
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-techno">System Status</h3>
@@ -762,13 +693,13 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
     case 'safety':
       return (
         <div className="space-y-6">
-          {renderCategoryTitle('Content Filtering', <Filter className="w-5 h-5" />)}
+          {renderCategoryTitle('Content Filtering', <Icons.Filter className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderToggle('content_filtering.enabled', 'Enable Content Filtering', 'Automatically filter inappropriate content')}
             {renderToggle('content_filtering.strict_mode', 'Strict Mode', 'Use stricter filtering rules')}
           </div>
           
-          {renderCategoryTitle('Moderation', <UserCheck className="w-5 h-5" />)}
+          {renderCategoryTitle('Moderation', <Icons.UserCheck className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderToggle('moderation.auto_review', 'Auto Review', 'Automatically review generated content')}
             {renderToggle('moderation.toxicity_detection', 'Toxicity Detection', 'Detect and flag toxic content')}
@@ -777,7 +708,7 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
             {renderSlider('moderation.flagging_threshold', 'Flagging Threshold', 0, 1, 0.1)}
           </div>
           
-          {renderCategoryTitle('Compliance', <Lock className="w-5 h-5" />)}
+          {renderCategoryTitle('Compliance', <Icons.Lock className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderToggle('compliance.gdpr_mode', 'GDPR Mode', 'Enable GDPR compliance features')}
             {renderToggle('compliance.user_consent_required', 'Require User Consent', 'Require explicit user consent')}
@@ -789,7 +720,7 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
     case 'performance':
       return (
         <div className="space-y-6">
-          {renderCategoryTitle('Caching', <Database className="w-5 h-5" />)}
+          {renderCategoryTitle('Caching', <Icons.Database className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderToggle('caching.enabled', 'Enable Caching', 'Cache responses to improve performance')}
             {renderToggle('caching.cache_embeddings', 'Cache Embeddings', 'Cache embedding calculations')}
@@ -797,14 +728,14 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
             {renderInput('caching.max_cache_size_mb', 'Max Cache Size (MB)', 'number', 'Maximum cache size')}
           </div>
           
-          {renderCategoryTitle('Rate Limiting', <Gauge className="w-5 h-5" />)}
+          {renderCategoryTitle('Rate Limiting', <Icons.Gauge className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderInput('rate_limiting.requests_per_minute', 'Requests Per Minute', 'number')}
             {renderInput('rate_limiting.burst_limit', 'Burst Limit', 'number')}
             {renderToggle('rate_limiting.per_user_limits', 'Per-User Limits', 'Apply limits per user')}
           </div>
           
-          {renderCategoryTitle('Reliability', <Shield className="w-5 h-5" />)}
+          {renderCategoryTitle('Reliability', <Icons.Shield className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderInput('reliability.max_retries', 'Max Retries', 'number')}
             {renderInput('reliability.timeout_seconds', 'Timeout (Seconds)', 'number')}
@@ -816,7 +747,7 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
     case 'story-generation':
       return (
         <div className="space-y-6">
-          {renderCategoryTitle('Style Settings', <Palette className="w-5 h-5" />)}
+          {renderCategoryTitle('Style Settings', <Icons.Palette className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderSelect('style.default_length', 'Default Length', ['short', 'medium', 'long', 'custom'])}
             {renderSelect('style.default_genre', 'Default Genre', ['adventure', 'romance', 'mystery', 'fantasy', 'sci-fi', 'drama'])}
@@ -824,7 +755,7 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
             {renderSelect('style.dialogue_style', 'Dialogue Style', ['formal', 'natural', 'casual'])}
           </div>
           
-          {renderCategoryTitle('Structure', <FileText className="w-5 h-5" />)}
+          {renderCategoryTitle('Structure', <Icons.FileText className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderToggle('structure.include_dialogue', 'Include Dialogue', 'Add conversations between characters')}
             {renderToggle('structure.include_descriptions', 'Include Descriptions', 'Add detailed scene descriptions')}
@@ -832,7 +763,7 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
             {renderSelect('structure.scene_transitions', 'Scene Transitions', ['abrupt', 'smooth', 'fade'])}
           </div>
           
-          {renderCategoryTitle('Creativity', <Brush className="w-5 h-5" />)}
+          {renderCategoryTitle('Creativity', <Icons.Brush className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderSlider('creativity.randomness_level', 'Randomness Level', 0, 1, 0.1)}
             {renderToggle('creativity.prompt_expansion', 'Prompt Expansion', 'Automatically expand story prompts')}
@@ -845,14 +776,14 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
     case 'image-generation':
       return (
         <div className="space-y-6">
-          {renderCategoryTitle('Quality Settings', <Camera className="w-5 h-5" />)}
+          {renderCategoryTitle('Quality Settings', <Icons.Camera className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderSelect('quality.resolution', 'Resolution', ['512x512', '1024x1024', '1024x1792'])}
             {renderSelect('quality.style', 'Style', ['photorealistic', 'artistic', 'cartoon', 'anime'])}
             {renderToggle('quality.enhancement', 'Quality Enhancement', 'Apply post-processing enhancement')}
           </div>
           
-          {renderCategoryTitle('Content Filters', <Filter className="w-5 h-5" />)}
+          {renderCategoryTitle('Content Filters', <Icons.Filter className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderToggle('content.nsfw_filter', 'NSFW Filter', 'Filter inappropriate content')}
             {renderToggle('content.violence_filter', 'Violence Filter', 'Filter violent content')}
@@ -860,7 +791,7 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
             {renderToggle('content.brand_safety', 'Brand Safety', 'Ensure brand-safe content')}
           </div>
           
-          {renderCategoryTitle('Generation Options', <Settings2 className="w-5 h-5" />)}
+          {renderCategoryTitle('Generation Options', <Icons.Settings2 className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderToggle('generation.prompt_enhancement', 'Prompt Enhancement', 'Automatically improve prompts')}
             {renderToggle('generation.negative_prompts', 'Negative Prompts', 'Use negative prompts to avoid unwanted elements')}
@@ -872,7 +803,7 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
     case 'system':
       return (
         <div className="space-y-6">
-          {renderCategoryTitle('Logging', <FileText className="w-5 h-5" />)}
+          {renderCategoryTitle('Logging', <Icons.FileText className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderSelect('logging.level', 'Log Level', ['DEBUG', 'INFO', 'WARNING', 'ERROR'])}
             {renderToggle('logging.log_to_file', 'Log to File', 'Save logs to files')}
@@ -880,14 +811,14 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
             {renderInput('logging.max_log_size_mb', 'Max Log Size (MB)', 'number')}
           </div>
           
-          {renderCategoryTitle('Monitoring', <Activity className="w-5 h-5" />)}
+          {renderCategoryTitle('Monitoring', <Icons.Activity className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderToggle('monitoring.performance_tracking', 'Performance Tracking', 'Track system performance')}
             {renderToggle('monitoring.error_tracking', 'Error Tracking', 'Track and log errors')}
             {renderToggle('monitoring.usage_analytics', 'Usage Analytics', 'Collect usage statistics')}
           </div>
           
-          {renderCategoryTitle('Notifications', <Bell className="w-5 h-5" />)}
+          {renderCategoryTitle('Notifications', <Icons.Bell className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderToggle('notifications.email_alerts', 'Email Alerts', 'Send email notifications')}
             {renderInput('notifications.slack_webhook', 'Slack Webhook URL', 'text', 'Slack webhook for notifications')}
@@ -899,7 +830,7 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
     case 'ai':
       return (
         <div className="space-y-6">
-          {renderCategoryTitle('Model Configuration', <Brain className="w-5 h-5" />)}
+          {renderCategoryTitle('Model Configuration', <Icons.Brain className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderSelect('model.primary_model', 'Primary Model', ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash'])}
             {renderSelect('model.fallback_model', 'Fallback Model', ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash'])}
@@ -907,7 +838,7 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
             {renderSlider('model.top_p', 'Top P', 0, 1, 0.1)}
           </div>
           
-          {renderCategoryTitle('Performance Optimization', <Zap className="w-5 h-5" />)}
+          {renderCategoryTitle('Performance Optimization', <Icons.Zap className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderToggle('optimization.parallel_processing', 'Parallel Processing', 'Process multiple requests simultaneously')}
             {renderToggle('optimization.smart_caching', 'Smart Caching', 'Intelligently cache AI responses')}
@@ -915,7 +846,7 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
             {renderInput('optimization.batch_size', 'Batch Size', 'number', 'Number of requests to batch together')}
           </div>
           
-          {renderCategoryTitle('Safety & Ethics', <Shield className="w-5 h-5" />)}
+          {renderCategoryTitle('Safety & Ethics', <Icons.Shield className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderToggle('safety.content_safety', 'Content Safety', 'Enable AI content safety filters')}
             {renderToggle('safety.bias_detection', 'Bias Detection', 'Detect and mitigate AI bias')}
@@ -927,7 +858,7 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
     case 'analytics':
       return (
         <div className="space-y-6">
-          {renderCategoryTitle('Data Collection', <BarChart3 className="w-5 h-5" />)}
+          {renderCategoryTitle('Data Collection', <Icons.BarChart3 className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderToggle('collection.usage_tracking', 'Usage Tracking', 'Track user interactions')}
             {renderToggle('collection.performance_metrics', 'Performance Metrics', 'Collect performance data')}
@@ -935,14 +866,14 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
             {renderToggle('collection.user_feedback', 'User Feedback', 'Collect user feedback')}
           </div>
           
-          {renderCategoryTitle('Privacy', <Lock className="w-5 h-5" />)}
+          {renderCategoryTitle('Privacy', <Icons.Lock className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderToggle('privacy.anonymize_data', 'Anonymize Data', 'Remove personally identifiable information')}
             {renderToggle('privacy.opt_out_available', 'Opt-out Available', 'Allow users to opt out of tracking')}
             {renderInput('privacy.data_retention_days', 'Data Retention (Days)', 'number')}
           </div>
           
-          {renderCategoryTitle('Reporting', <TrendingUp className="w-5 h-5" />)}
+          {renderCategoryTitle('Reporting', <Icons.TrendingUp className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderToggle('reporting.daily_reports', 'Daily Reports', 'Generate daily analytics reports')}
             {renderToggle('reporting.weekly_summaries', 'Weekly Summaries', 'Generate weekly summaries')}
@@ -954,7 +885,7 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
     case 'developer':
       return (
         <div className="space-y-6">
-          {renderCategoryTitle('Debug Mode', <Bug className="w-5 h-5" />)}
+          {renderCategoryTitle('Debug Mode', <Icons.Bug className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderToggle('debug.enabled', 'Enable Debug Mode', 'Show detailed debug information')}
             {renderToggle('debug.verbose_logging', 'Verbose Logging', 'Enable detailed logging')}
@@ -962,14 +893,14 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
             {renderToggle('debug.performance_profiling', 'Performance Profiling', 'Profile system performance')}
           </div>
           
-          {renderCategoryTitle('API Settings', <Globe className="w-5 h-5" />)}
+          {renderCategoryTitle('API Settings', <Icons.Globe className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderToggle('api.cors_enabled', 'CORS Enabled', 'Enable Cross-Origin Resource Sharing')}
             {renderInput('api.rate_limit_override', 'Rate Limit Override', 'number', 'Override default rate limits')}
             {renderToggle('api.detailed_errors', 'Detailed Errors', 'Return detailed error messages')}
           </div>
           
-          {renderCategoryTitle('Experimental Features', <Settings2 className="w-5 h-5" />)}
+          {renderCategoryTitle('Experimental Features', <Icons.Settings2 className="w-5 h-5" />)}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {renderToggle('experimental.new_ui_features', 'New UI Features', 'Enable experimental UI features')}
             {renderToggle('experimental.beta_models', 'Beta Models', 'Access to beta AI models')}
@@ -982,7 +913,7 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
       return (
         <div className="text-center py-12">
           <div className="p-4 rounded-xl bg-gray-100 text-gray-500 inline-block mb-4">
-            <Settings2 className="w-8 h-8" />
+            <Icons.Settings2 className="w-8 h-8" />
           </div>
           <p className="text-gray-500">No configuration options available for this section.</p>
         </div>
@@ -992,8 +923,8 @@ function renderSectionContent(sectionId: string, data: any, updateData: (data: a
 
 export default function SettingsPage() {
   return (
-    <ProtectedRoute>
+    <ClerkProtectedRoute>
       <SettingsPageContent />
-    </ProtectedRoute>
+    </ClerkProtectedRoute>
   );
 } 

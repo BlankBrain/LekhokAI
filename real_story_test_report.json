@@ -1,0 +1,79 @@
+{
+  "timestamp": 1757739999.196362,
+  "single_story_tests": [
+    {
+      "story_type": "Story 1",
+      "success": false,
+      "error": "Authentication required",
+      "generation_time": 0.012894153594970703,
+      "status_code": 401
+    },
+    {
+      "story_type": "Story 2",
+      "success": false,
+      "error": "Authentication required",
+      "generation_time": 0.008528947830200195,
+      "status_code": 401
+    },
+    {
+      "story_type": "Story 3",
+      "success": false,
+      "error": "Authentication required",
+      "generation_time": 0.010920047760009766,
+      "status_code": 401
+    }
+  ],
+  "concurrent_story_tests": [
+    {
+      "success": false,
+      "generation_time": 0.014854907989501953,
+      "status_code": 401,
+      "response_size": 36
+    },
+    {
+      "success": false,
+      "generation_time": 0.01471567153930664,
+      "status_code": 401,
+      "response_size": 36
+    },
+    {
+      "success": false,
+      "generation_time": 0.011243104934692383,
+      "status_code": 401,
+      "response_size": 36
+    }
+  ],
+  "api_baseline": {
+    "/health": {
+      "avg_time": 0.003998422622680664,
+      "min_time": 0.0027577877044677734,
+      "max_time": 0.006417274475097656,
+      "samples": 5
+    },
+    "/system/status": {
+      "avg_time": 1.012843084335327,
+      "min_time": 1.0090150833129883,
+      "max_time": 1.0148470401763916,
+      "samples": 5
+    },
+    "/characters": {
+      "avg_time": 0.0029682159423828126,
+      "min_time": 0.0027310848236083984,
+      "max_time": 0.003229856491088867,
+      "samples": 5
+    },
+    "/history": {
+      "avg_time": 0.0022522449493408204,
+      "min_time": 0.0018329620361328125,
+      "max_time": 0.002869129180908203,
+      "samples": 5
+    }
+  },
+  "performance_analysis": {
+    "story_generation_analysis": {},
+    "api_comparison": {},
+    "recommendations": [
+      "CRITICAL: No successful story generations - check authentication and AI model integration"
+    ]
+  }
+}

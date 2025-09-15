@@ -179,6 +179,61 @@ class CharacterBasedAgent:
             self.logger.error(error_msg)
             return error_msg
 
+    def generate_caption_from_image(
+        self,
+        image_data: bytes,
+        output_format: str,
+        tone: str = "neutral",
+        length: int = 100,
+        example_text: Optional[str] = None,
+        temperature: Optional[float] = None,
+        top_p: Optional[float] = None,
+        top_k: Optional[int] = None
+    ) -> Tuple[str, str, int, int, float]:
+        """Generate a caption from an image using the current character.
+        
+        Args:
+            image_data (bytes): The image data as bytes
+            output_format (str): Desired output format (e.g., "Short Caption", "Poem")
+            tone (str): Desired tone (e.g., "humorous", "formal")
+            length (int): Approximate desired length in words
+            example_text (str, optional): Example text for few-shot prompting
+            temperature (float, optional): Override default temperature
+            top_p (float, optional): Override default top_p
+            top_k (int, optional): Override default top_k
+            
+        Returns:
+            Tuple[str, str, int, int, float]: Generated caption, model name, input tokens, output tokens, generation time
+        """
+        if not self.current_character or len(self.current_persona_chunks) == 0:
+            return "Error: No character loaded", "unknown", 0, 0, 0.0
+            
+        try:
+            # Get persona context for the character
+            # For caption generation, we'll use a broader context rather than query-specific retrieval
+            persona_context = "\n".join(self.current_persona_chunks[:5])  # Use first 5 chunks for context
+            
+            # Generate caption using LLM handler
+            result = self.llm_handler.generate_caption_from_image(
+                image_data=image_data,
+                character_name=self.current_character,
+                persona_context=persona_context,
+                output_format=output_format,
+                tone=tone,
+                length=length,
+                example_text=example_text,
+                temperature=temperature,
+                top_p=top_p,
+                top_k=top_k
+            )
+            
+            return result.caption, result.model_name, result.input_tokens, result.output_tokens, result.generation_time_ms
+            
+        except Exception as e:
+            error_msg = f"Error generating caption: {str(e)}"
+            self.logger.error(error_msg)
+            return error_msg, "unknown", 0, 0, 0.0
+
 def main():
     """Main entry point for the character-based agent."""
     print(f"\n{'='*30}\n   Character-Based Story & Image Prompt Agent   \n{'='*30}")

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frontend Auth Test</title>
+</head>
+<body>
+    <h1>Testing Authentication from Browser</h1>
+    <div id="results"></div>
+    
+    <script>
+        const resultsDiv = document.getElementById('results');
+        
+        async function testAuth() {
+            const tests = [];
+            
+            // Test 1: Direct API call without credentials
+            try {
+                const response1 = await fetch('http://localhost:8000/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: 'testuser@karigorai.com',
+                        password: 'TestPassword123!'
+                    })
+                });
+                
+                const data1 = await response1.json();
+                tests.push({
+                    test: 'Direct API call without credentials',
+                    status: response1.status,
+                    ok: response1.ok,
+                    data: data1
+                });
+            } catch (error) {
+                tests.push({
+                    test: 'Direct API call without credentials',
+                    error: error.message
+                });
+            }
+            
+            // Test 2: API call with credentials: include
+            try {
+                const response2 = await fetch('http://localhost:8000/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        email: 'testuser@karigorai.com',
+                        password: 'TestPassword123!'
+                    })
+                });
+                
+                const data2 = await response2.json();
+                tests.push({
+                    test: 'API call with credentials: include',
+                    status: response2.status,
+                    ok: response2.ok,
+                    data: data2
+                });
+            } catch (error) {
+                tests.push({
+                    test: 'API call with credentials: include',
+                    error: error.message
+                });
+            }
+            
+            // Test 3: Check CORS headers
+            try {
+                const response3 = await fetch('http://localhost:8000/auth/login', {
+                    method: 'OPTIONS',
+                });
+                
+                tests.push({
+                    test: 'CORS preflight check',
+                    status: response3.status,
+                    headers: {
+                        'access-control-allow-origin': response3.headers.get('access-control-allow-origin'),
+                        'access-control-allow-credentials': response3.headers.get('access-control-allow-credentials'),
+                        'access-control-allow-methods': response3.headers.get('access-control-allow-methods'),
+                        'access-control-allow-headers': response3.headers.get('access-control-allow-headers')
+                    }
+                });
+            } catch (error) {
+                tests.push({
+                    test: 'CORS preflight check',
+                    error: error.message
+                });
+            }
+            
+            // Display results
+            resultsDiv.innerHTML = '<pre>' + JSON.stringify(tests, null, 2) + '</pre>';
+        }
+        
+        testAuth();
+    </script>
+</body>
+</html>

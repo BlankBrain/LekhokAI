@@ -1,8 +1,8 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import { useAuth } from '@/lib/auth'
-import { ProtectedRoute } from '@/components/ProtectedRoute'
+import { useClerkApi } from '@/lib/clerk-utils'
+import { ClerkProtectedRoute } from '@/components/ClerkProtectedRoute'
 import { 
   User, 
   Mail, 
@@ -50,7 +50,9 @@ interface UserPlan {
 }
 
 export default function ProfilePage() {
-  const { user, updateProfile, isLoading, error } = useAuth()
+  const { user, apiCall, getUserHeaders, isAuthenticated } = useClerkApi()
+  const [error, setError] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
   const [localLoading, setLocalLoading] = useState(false)
   const [stats, setStats] = useState<ProfileStats | null>(null)
@@ -78,24 +80,15 @@ export default function ProfilePage() {
 
   const loadProfileStats = async () => {
     try {
-      const response = await fetch('http://localhost:8000/analytics/dashboard', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
-          'X-Session-Token': localStorage.getItem('auth_token') || ''
-        }
+      const data = await apiCall('/analytics/dashboard')
+      setStats({
+        storiesGenerated: data.stories_generated || 0,
+        charactersCreated: data.characters_created || 0,
+        totalWords: data.total_words || 0,
+        daysActive: data.days_active || 0,
+        favoriteStories: data.favorite_stories || 0,
+        lastActivity: data.last_activity || new Date().toISOString()
       })
-      
-      if (response.ok) {
-        const data = await response.json()
-        setStats({
-          storiesGenerated: data.stories_generated || 0,
-          charactersCreated: data.characters_created || 0,
-          totalWords: data.total_words || 0,
-          daysActive: data.days_active || 0,
-          favoriteStories: data.favorite_stories || 0,
-          lastActivity: data.last_activity || new Date().toISOString()
-        })
-      }
     } catch (error) {
       console.error('Failed to load profile stats:', error)
     }
@@ -143,10 +136,14 @@ export default function ProfilePage() {
         username: formData.username
       }
       
-      await updateProfile(updateData)
+      await apiCall('/auth/profile', {
+        method: 'PUT',
+        body: JSON.stringify(updateData)
+      })
       setIsEditing(false)
     } catch (error) {
       console.error('Failed to update profile:', error)
+      setError('Failed to update profile')
     } finally {
       setLocalLoading(false)
     }
@@ -184,7 +181,7 @@ export default function ProfilePage() {
     }
   }
 
-  if (isLoading) {
+  if (isLoading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <LoadingSpinner />
@@ -193,7 +190,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <ProtectedRoute>
+    <ClerkProtectedRoute>
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 py-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
@@ -488,6 +485,6 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
-    </ProtectedRoute>
+    </ClerkProtectedRoute>
   )
 } 

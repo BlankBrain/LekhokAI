@@ -18,8 +18,8 @@ import {
 } from "../../components/ui/alert-dialog";
 import { History, Heart, Calendar, User, BookOpen, Image, Copy, ChevronDown, ChevronUp, Search, Trash2, Filter, AlertTriangle, Brain, Hash } from "lucide-react";
 import { toast } from "sonner";
-import { ProtectedRoute } from '../../components/ProtectedRoute';
-import { useAuth } from '@/lib/auth';
+import { ClerkProtectedRoute } from '../../components/ClerkProtectedRoute';
+import { useClerkApi } from '@/lib/clerk-utils';
 
 interface HistoryRecord {
   id: number;
@@ -35,6 +35,7 @@ interface HistoryRecord {
 }
 
 export default function HistoryPage() {
+  const { apiCall } = useClerkApi();
   const [history, setHistory] = useState<HistoryRecord[]>([]);
   const [favourites, setFavourites] = useState<HistoryRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,17 +49,25 @@ export default function HistoryPage() {
 
   const fetchHistory = async (sort: 'desc' | 'asc' | 'model' = 'desc') => {
     setLoading(true);
-    const res = await fetch(`http://localhost:8000/history?sort=${sort}`);
-    const data = await res.json();
-    setHistory(Array.isArray(data.history) ? data.history : []);
+    try {
+      const data = await apiCall(`/history?sort=${sort}`);
+      setHistory(Array.isArray(data.history) ? data.history : []);
+    } catch (error) {
+      console.error('Failed to fetch history:', error);
+      setHistory([]);
+    }
     setLoading(false);
   };
 
   const fetchFavourites = async () => {
     setLoading(true);
-    const res = await fetch(`http://localhost:8000/favourites`);
-    const data = await res.json();
-    setFavourites(Array.isArray(data.favourites) ? data.favourites : []);
+    try {
+      const data = await apiCall(`/favourites`);
+      setFavourites(Array.isArray(data.favourites) ? data.favourites : []);
+    } catch (error) {
+      console.error('Failed to fetch favourites:', error);
+      setFavourites([]);
+    }
     setLoading(false);
   };
 
@@ -84,9 +93,13 @@ export default function HistoryPage() {
   }, [searchQuery, history, favourites, tab]);
 
   const handleToggleFavourite = async (id: number) => {
-    await fetch(`http://localhost:8000/history/${id}/favourite`, { method: 'POST' });
-    if (tab === 'all') fetchHistory(sort);
-    else fetchFavourites();
+    try {
+      await apiCall(`/history/${id}/favourite`, { method: 'POST' });
+      if (tab === 'all') fetchHistory(sort);
+      else fetchFavourites();
+    } catch (error) {
+      console.error('Failed to toggle favourite:', error);
+    }
   };
 
   const openDeleteDialog = (id: number, prompt: string) => {
@@ -103,7 +116,8 @@ export default function HistoryPage() {
     if (!deleteTarget) return;
     
     try {
-      const response = await fetch(`http://localhost:8000/history/${deleteTarget.id}`, { method: 'DELETE' });
+      await apiCall(`/history/${deleteTarget.id}`, { method: 'DELETE' });
+      const response = { ok: true }; // apiCall already handles errors
       if (response.ok) {
         toast.success('Story deleted successfully!');
         if (tab === 'all') fetchHistory(sort);
@@ -135,7 +149,7 @@ export default function HistoryPage() {
   const records = filteredRecords;
 
   return (
-    <ProtectedRoute>
+    <ClerkProtectedRoute>
       <main className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-gold/5">
         <div className="container mx-auto px-4 py-6">
           {/* Compact Header */}
@@ -449,6 +463,6 @@ export default function HistoryPage() {
           </AlertDialog>
         </div>
       </main>
-    </ProtectedRoute>
+    </ClerkProtectedRoute>
   );
 } 

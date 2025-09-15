@@ -1,0 +1,144 @@
+{
+  "timestamp": "2025-09-13T05:16:46.507Z",
+  "testDuration": 35550,
+  "pages": {
+    "Home Page": {
+      "load": {
+        "page": "Home Page",
+        "url": "http://localhost:3000/",
+        "loadTime": 6243,
+        "success": true,
+        "metrics": {},
+        "resourceSizes": {
+          "total": 2973021,
+          "javascript": 2908198,
+          "css": 15425,
+          "resourceCount": 17
+        },
+        "timestamp": "2025-09-13T05:16:57.767Z"
+      },
+      "bundle": {
+        "totalResources": 8,
+        "jsFiles": 5,
+        "cssFiles": 1,
+        "totalSize": 2715579,
+        "jsSize": 2699854,
+        "cssSize": 15425
+      },
+      "memory": {
+        "usedJSHeapSize": 91700000,
+        "totalJSHeapSize": 103000000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "interaction": {
+        "interactionTime": 79,
+        "success": true
+      }
+    },
+    "Auth Page": {
+      "load": {
+        "page": "Auth Page",
+        "url": "http://localhost:3000/auth",
+        "loadTime": 3021,
+        "success": true,
+        "metrics": {},
+        "resourceSizes": {
+          "total": 2866359,
+          "javascript": 2850634,
+          "css": 15425,
+          "resourceCount": 17
+        },
+        "timestamp": "2025-09-13T05:17:11.162Z"
+      },
+      "bundle": {
+        "totalResources": 8,
+        "jsFiles": 5,
+        "cssFiles": 1,
+        "totalSize": 2851750,
+        "jsSize": 2836025,
+        "cssSize": 15425
+      },
+      "memory": {
+        "usedJSHeapSize": 91700000,
+        "totalJSHeapSize": 103000000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "interaction": {
+        "interactionTime": 48,
+        "success": true
+      }
+    },
+    "Generate Page": {
+      "load": {
+        "page": "Generate Page",
+        "url": "http://localhost:3000/generate",
+        "loadTime": 307,
+        "success": false,
+        "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/generate\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/generate\", waiting until \"networkidle\"\u001b[22m\n",
+        "timestamp": "2025-09-13T05:17:16.762Z"
+      },
+      "bundle": {
+        "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/generate\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/generate\", waiting until \"networkidle\"\u001b[22m\n"
+      },
+      "memory": {
+        "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/generate\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/generate\", waiting until \"networkidle\"\u001b[22m\n"
+      },
+      "interaction": {
+        "success": false,
+        "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/generate\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/generate\", waiting until \"networkidle\"\u001b[22m\n"
+      }
+    },
+    "Characters Page": {
+      "load": {
+        "page": "Characters Page",
+        "url": "http://localhost:3000/characters",
+        "loadTime": 216,
+        "success": false,
+        "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/characters\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/characters\", waiting until \"networkidle\"\u001b[22m\n",
+        "timestamp": "2025-09-13T05:17:18.666Z"
+      },
+      "bundle": {
+        "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/characters\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/characters\", waiting until \"networkidle\"\u001b[22m\n"
+      },
+      "memory": {
+        "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/characters\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/characters\", waiting until \"networkidle\"\u001b[22m\n"
+      },
+      "interaction": {
+        "success": false,
+        "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/characters\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/characters\", waiting until \"networkidle\"\u001b[22m\n"
+      }
+    },
+    "History Page": {
+      "load": {
+        "page": "History Page",
+        "url": "http://localhost:3000/history",
+        "loadTime": 210,
+        "success": false,
+        "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/history\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/history\", waiting until \"networkidle\"\u001b[22m\n",
+        "timestamp": "2025-09-13T05:17:20.470Z"
+      },
+      "bundle": {
+        "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/history\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/history\", waiting until \"networkidle\"\u001b[22m\n"
+      },
+      "memory": {
+        "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/history\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/history\", waiting until \"networkidle\"\u001b[22m\n"
+      },
+      "interaction": {
+        "success": false,
+        "error": "page.goto: net::ERR_TOO_MANY_REDIRECTS at http://localhost:3000/history\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3000/history\", waiting until \"networkidle\"\u001b[22m\n"
+      }
+    }
+  },
+  "summary": {
+    "totalTests": 5,
+    "successfulTests": 2,
+    "failedTests": 3,
+    "averageLoadTime": 4632,
+    "fastestPage": 3021,
+    "slowestPage": 6243
+  },
+  "recommendations": [
+    "Consider optimizing bundle size - average load time exceeds 2s",
+    "3 pages failed to load - investigate routing or build issues"
+  ]
+}

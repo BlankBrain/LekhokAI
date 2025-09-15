@@ -9,9 +9,16 @@
     "lint": "next lint",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage --watchAll=false"
+    "test:coverage": "jest --coverage --watchAll=false",
+    "reset-dev": "node scripts/reset-dev-env.js",
+    "fix-chunks": "npm run reset-dev",
+    "clean": "rm -rf .next .swc node_modules/.cache && npm cache clean --force",
+    "fresh": "npm run clean && npm install",
+    "dev:clean": "npm run clean && npm run dev",
+    "analyze": "ANALYZE=true npm run build"
   },
   "dependencies": {
+    "@clerk/nextjs": "^5.7.1",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-alert-dialog": "^1.1.14",
     "@radix-ui/react-dialog": "^1.0.5",
@@ -33,6 +40,8 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
+    "@babel/core": "^7.28.4",
+    "@next/bundle-analyzer": "^15.5.3",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
@@ -41,6 +50,8 @@
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "autoprefixer": "^10.4.21",
+    "babel-loader": "^10.0.0",
+    "eslint": "^9.35.0",
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^30.0.0-beta.3",
     "msw": "^2.10.2",

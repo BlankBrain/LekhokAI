@@ -77,6 +77,11 @@
   body {
     @apply bg-gradient-to-br from-slate-50 via-blue-50/30 to-gold/5 min-h-screen font-sans antialiased;
   }
+  
+  /* Prevent horizontal scroll on mobile */
+  html, body {
+    overflow-x: hidden;
+  }
 }
 
 @layer components {
@@ -86,6 +91,14 @@
 
   .glass-dark {
     @apply bg-slate-900/60 backdrop-blur-[12px] shadow-lg border border-slate-700/30 rounded-xl;
+  }
+
+  .glass-card {
+    @apply bg-white/40 backdrop-blur-[8px] shadow-md border border-white/20 rounded-lg;
+  }
+
+  .glass-border {
+    @apply border-white/30 hover:border-white/50;
   }
 
   .text-techno {
@@ -114,6 +127,56 @@
 
   .shadow-glass {
     box-shadow: 0 8px 32px 0 rgba(34, 52, 92, 0.12);
+  }
+
+  /* Responsive text utilities */
+  .text-responsive-xs {
+    @apply text-xs sm:text-sm;
+  }
+
+  .text-responsive-sm {
+    @apply text-sm sm:text-base;
+  }
+
+  .text-responsive-base {
+    @apply text-base sm:text-lg;
+  }
+
+  .text-responsive-lg {
+    @apply text-lg sm:text-xl;
+  }
+
+  .text-responsive-xl {
+    @apply text-xl sm:text-2xl;
+  }
+
+  .text-responsive-2xl {
+    @apply text-2xl sm:text-3xl;
+  }
+
+  /* Responsive spacing utilities */
+  .p-responsive {
+    @apply p-4 sm:p-6;
+  }
+
+  .px-responsive {
+    @apply px-4 sm:px-6;
+  }
+
+  .py-responsive {
+    @apply py-4 sm:py-6;
+  }
+
+  .m-responsive {
+    @apply m-4 sm:m-6;
+  }
+
+  .mx-responsive {
+    @apply mx-4 sm:mx-6;
+  }
+
+  .my-responsive {
+    @apply my-4 sm:my-6;
   }
 
   /* Custom Slider Styling */
@@ -201,6 +264,42 @@
     to {
       opacity: 1;
       transform: translateY(0);
+    }
+  }
+
+  /* Mobile-first responsive containers */
+  .container-responsive {
+    @apply w-full mx-auto px-4 sm:px-6 lg:px-8;
+    max-width: 100%;
+  }
+
+  @media (min-width: 640px) {
+    .container-responsive {
+      max-width: 640px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .container-responsive {
+      max-width: 768px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .container-responsive {
+      max-width: 1024px;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .container-responsive {
+      max-width: 1280px;
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .container-responsive {
+      max-width: 1536px;
     }
   }
 } 

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Frontend Auth Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test { margin: 20px 0; padding: 10px; border: 1px solid #ccc; }
+        .success { background-color: #d4edda; }
+        .error { background-color: #f8d7da; }
+        button { padding: 10px 20px; margin: 5px; }
+        pre { background: #f4f4f4; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>KarigorAI Authentication Test Suite</h1>
+    
+    <div id="cors-test" class="test">
+        <h2>1. CORS Configuration Test</h2>
+        <button onclick="testCORS()">Test CORS</button>
+        <pre id="cors-result"></pre>
+    </div>
+    
+    <div id="login-test" class="test">
+        <h2>2. Login Test</h2>
+        <button onclick="testLogin()">Test Login</button>
+        <pre id="login-result"></pre>
+    </div>
+    
+    <div id="profile-test" class="test">
+        <h2>3. Profile Test (After Login)</h2>
+        <button onclick="testProfile()">Test Profile</button>
+        <pre id="profile-result"></pre>
+    </div>
+    
+    <div id="logout-test" class="test">
+        <h2>4. Logout Test</h2>
+        <button onclick="testLogout()">Test Logout</button>
+        <pre id="logout-result"></pre>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let sessionToken = null;
+        
+        async function testCORS() {
+            const resultDiv = document.getElementById('cors-result');
+            try {
+                // Test OPTIONS request
+                const optionsResponse = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'OPTIONS',
+                });
+                
+                const corsHeaders = {
+                    'access-control-allow-origin': optionsResponse.headers.get('access-control-allow-origin'),
+                    'access-control-allow-credentials': optionsResponse.headers.get('access-control-allow-credentials'),
+                    'access-control-allow-methods': optionsResponse.headers.get('access-control-allow-methods'),
+                    'access-control-allow-headers': optionsResponse.headers.get('access-control-allow-headers')
+                };
+                
+                resultDiv.textContent = JSON.stringify({
+                    status: optionsResponse.status,
+                    corsHeaders: corsHeaders
+                }, null, 2);
+                
+                document.getElementById('cors-test').className = 'test success';
+            } catch (error) {
+                resultDiv.textContent = `Error: ${error.message}`;
+                document.getElementById('cors-test').className = 'test error';
+            }
+        }
+        
+        async function testLogin() {
+            const resultDiv = document.getElementById('login-result');
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        email: 'testuser@karigorai.com',
+                        password: 'TestPassword123!'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    sessionToken = data.session_token;
+                    localStorage.setItem('session_token', sessionToken);
+                    resultDiv.textContent = JSON.stringify({
+                        status: response.status,
+                        message: data.message,
+                        user: data.user,
+                        hasToken: !!data.session_token
+                    }, null, 2);
+                    document.getElementById('login-test').className = 'test success';
+                } else {
+                    resultDiv.textContent = JSON.stringify({
+                        status: response.status,
+                        error: data.detail
+                    }, null, 2);
+                    document.getElementById('login-test').className = 'test error';
+                }
+            } catch (error) {
+                resultDiv.textContent = `Error: ${error.message}`;
+                document.getElementById('login-test').className = 'test error';
+            }
+        }
+        
+        async function testProfile() {
+            const resultDiv = document.getElementById('profile-result');
+            const token = localStorage.getItem('session_token');
+            
+            if (!token) {
+                resultDiv.textContent = 'No session token. Please login first.';
+                document.getElementById('profile-test').className = 'test error';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/profile`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include'
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.textContent = JSON.stringify({
+                        status: response.status,
+                        user: data.user
+                    }, null, 2);
+                    document.getElementById('profile-test').className = 'test success';
+                } else {
+                    resultDiv.textContent = JSON.stringify({
+                        status: response.status,
+                        error: data.detail
+                    }, null, 2);
+                    document.getElementById('profile-test').className = 'test error';
+                }
+            } catch (error) {
+                resultDiv.textContent = `Error: ${error.message}`;
+                document.getElementById('profile-test').className = 'test error';
+            }
+        }
+        
+        async function testLogout() {
+            const resultDiv = document.getElementById('logout-result');
+            const token = localStorage.getItem('session_token');
+            
+            try {
+                const response = await fetch(`${API_BASE}/auth/logout`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': token ? `Bearer ${token}` : '',
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include'
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    localStorage.removeItem('session_token');
+                    resultDiv.textContent = JSON.stringify({
+                        status: response.status,
+                        message: data.message
+                    }, null, 2);
+                    document.getElementById('logout-test').className = 'test success';
+                } else {
+                    resultDiv.textContent = JSON.stringify({
+                        status: response.status,
+                        error: data.detail
+                    }, null, 2);
+                    document.getElementById('logout-test').className = 'test error';
+                }
+            } catch (error) {
+                resultDiv.textContent = `Error: ${error.message}`;
+                document.getElementById('logout-test').className = 'test error';
+            }
+        }
+    </script>
+</body>
+</html>

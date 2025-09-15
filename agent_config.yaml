@@ -27,20 +27,21 @@ ai_settings:
     timeout: 60
   text_generation:
     max_tokens: 4096
-    model: gemini-1.5-flash
-    safety_settings:
-      dangerous_content: BLOCK_MEDIUM_AND_ABOVE
-      harassment: BLOCK_MEDIUM_AND_ABOVE
-      hate_speech: BLOCK_MEDIUM_AND_ABOVE
-      sexually_explicit: BLOCK_MEDIUM_AND_ABOVE
+    model: gemini-2.5-pro
     temperature: 0.7
-    top_k: 40
     top_p: 0.9
 analytics:
   enabled: true
   export_format: json
   track_generations: true
   track_user_interactions: true
+caption_generation:
+  default_model: gemini-2.5-pro
+  max_image_size_mb: 10
+  default_settings:
+    temperature: 0.7
+    top_p: 0.9
+    max_output_tokens: 1000
 developer:
   api:
     cors_origins:
@@ -68,18 +69,29 @@ image_generation: null
 llm:
   frequency_penalty: 1.2
   max_output_tokens: 2500
-  model_name: gemini-1.5-flash-latest
+  model_name: gemini-2.5-pro
   presence_penalty: 1.2
-  temperature: 0.3
-  top_p: 0.3
+  temperature: 0.7
+  top_p: 0.9
 max_output_tokens: 2500
 max_tokens: 3000
-model_name: gemini-1.5-flash-latest
+model_name: gemini-2.5-pro
 performance:
   cache_enabled: true
   cache_ttl: 3600
-  max_concurrent_requests: 5
-  request_timeout: 30
+  max_concurrent_requests: 3
+  request_timeout: 45
+  rate_limiting:
+    caption_generation:
+      max_requests_per_minute: 10
+      max_requests_per_hour: 100
+      retry_delay_seconds: 60
+      max_retries: 3
+    story_generation:
+      max_requests_per_minute: 15
+      max_requests_per_hour: 200
+      retry_delay_seconds: 30
+      max_retries: 2
 presence_penalty: 1.2
 retrieval:
   embedding_model: sentence-transformers/paraphrase-multilingual-mpnet-base-v2
