@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Request, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from main_agent import CharacterBasedAgent
+from content_types import ContentType, get_content_config, is_valid_content_type
 import os
 import json
 import datetime
@@ -18,19 +19,47 @@ import signal
 import atexit
 import multiprocessing
 
+# Load environment variables first
+load_dotenv()
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# Validate environment
+env_path = os.path.join(os.path.dirname(__file__), '.env')
+logger.info(f"Loading environment from: {env_path}")
+logger.info(f"Environment file exists: {os.path.exists(env_path)}")
+
+# Validate API key
+google_api_key = os.getenv("GOOGLE_API_KEY")
+if google_api_key:
+    logger.info(f"✅ Google API key loaded and validated: {google_api_key[:20]}...")
+else:
+    logger.error("❌ Google API key not found in environment")
+
 # Configure multiprocessing to avoid memory leaks
 multiprocessing.set_start_method('spawn', force=True)
 
-app = FastAPI()
+app = FastAPI(
+    title="KarigorAI API", 
+    description="KarigorAI with Google Gemini 2.5 Pro",
+    version="2.0.0"
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
-    allow_credentials=True,
+    allow_origins=["http://localhost:3000", "http://localhost:3001", "http://localhost:3002"],
+    allow_credentials=False,  # Don't require credentials
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+# Initialize agent after environment is loaded
 agent = CharacterBasedAgent()
+
+@app.get("/health")
+def health_check():
+    """Health check endpoint"""
+    return {"status": "healthy", "message": "API server is running"}
 
 # Global cleanup registry
 cleanup_registry = []
@@ -250,10 +279,7 @@ def ensure_character_metadata():
 ensure_character_metadata()
 
 # Manual migration script (run this if needed)
-if __name__ == "__main__":
-    print("Running manual character metadata migration...")
-    ensure_character_metadata()
-    print("Migration complete.")
+# This will be merged with the main block at the end
 
 @app.get("/characters")
 def get_characters():
@@ -313,6 +339,153 @@ async def generate(request: Request):
         response_time = (time.time() - start_time) * 1000
         log_request_metric("/generate", False, response_time)
         raise e
+
+@app.post("/generate-content")
+async def generate_multi_content(request: Request):
+    """Enhanced content generation endpoint supporting multiple content types.
+    
+    Supports both legacy format (storyIdea) and new format (content + contentType).
+    Maintains full backward compatibility while adding new functionality.
+    """
+    start_time = time.time()
+    try:
+        data = await request.json()
+        
+        # Extract parameters with backward compatibility
+        character = data.get("character")
+        content_type = data.get("contentType", "story")
+        additional_params = data.get("additionalParams", {})
+        
+        # Support both legacy and new request formats
+        if "storyIdea" in data:
+            # Legacy format - convert to new format
+            user_prompt = data.get("storyIdea")
+            content_type = "story"  # Force story type for legacy requests
+        elif "content" in data:
+            # New format
+            user_prompt = data.get("content")
+        else:
+            raise HTTPException(status_code=400, detail="Either 'storyIdea' or 'content' is required")
+        
+        if not user_prompt or not user_prompt.strip():
+            raise HTTPException(status_code=400, detail="Content prompt cannot be empty")
+        
+        # Validate content type
+        if not is_valid_content_type(content_type):
+            supported_types = [ct.value for ct in ContentType]
+            raise HTTPException(
+                status_code=400, 
+                detail=f"Unsupported content type '{content_type}'. Supported types: {supported_types}"
+            )
+        
+        # Load character if specified
+        if character:
+            agent.load_character(character)
+        
+        # Generate content using new multi-content system
+        primary_content, secondary_content, model_name, input_tokens, output_tokens, actual_content_type = agent.generate_content(
+            user_prompt=user_prompt,
+            content_type=content_type,
+            additional_params=additional_params
+        )
+        
+        # Update character usage metadata
+        if character:
+            meta = get_character_metadata(character)
+            meta["usage_count"] = meta.get("usage_count", 0) + 1
+            meta["last_used"] = datetime.datetime.utcnow().isoformat()
+            save_character_metadata(character, meta)
+        
+        # Log to history with content type tracking
+        conn = sqlite3.connect(HISTORY_DB)
+        c = conn.cursor()
+        
+        # Check if content_type column exists, add if not
+        c.execute("PRAGMA table_info(history)")
+        columns = [column[1] for column in c.fetchall()]
+        if 'content_type' not in columns:
+            c.execute("ALTER TABLE history ADD COLUMN content_type TEXT DEFAULT 'story'")
+        if 'secondary_content' not in columns:
+            c.execute("ALTER TABLE history ADD COLUMN secondary_content TEXT")
+        
+        # Insert the new record
+        c.execute(
+            "INSERT INTO history (timestamp, story_prompt, character, story, image_prompt, model_name, input_tokens, output_tokens, content_type, secondary_content) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                datetime.datetime.utcnow().isoformat(), 
+                user_prompt, 
+                character, 
+                primary_content, 
+                secondary_content,  # This could be image prompt, hashtags, etc.
+                model_name, 
+                input_tokens, 
+                output_tokens,
+                actual_content_type,
+                secondary_content
+            )
+        )
+        conn.commit()
+        conn.close()
+        
+        # Track metrics
+        system_metrics["total_generations"] += 1
+        response_time = (time.time() - start_time) * 1000
+        log_request_metric("/generate-content", True, response_time)
+        
+        # Return format based on content type
+        content_config = get_content_config(ContentType(actual_content_type))
+        
+        response = {
+            "content": primary_content,
+            "contentType": actual_content_type,
+            "modelName": model_name,
+            "inputTokens": input_tokens,
+            "outputTokens": output_tokens
+        }
+        
+        # Add secondary content with appropriate field name based on content type
+        if secondary_content and not secondary_content.startswith("Error"):
+            if content_config.requires_image:
+                response["imagePrompt"] = secondary_content
+            elif actual_content_type in ["political_post", "social_media_post"]:
+                response["hashtags"] = secondary_content
+            elif actual_content_type == "marketing_material":
+                response["callToAction"] = secondary_content
+            elif actual_content_type == "campaign_message":
+                response["channelVariations"] = secondary_content
+            else:
+                response["secondaryContent"] = secondary_content
+        
+        # For legacy compatibility, also include story/imagePrompt fields
+        if actual_content_type == "story":
+            response["story"] = primary_content
+            if secondary_content and not secondary_content.startswith("Error"):
+                response["imagePrompt"] = secondary_content
+        
+        return response
+        
+    except HTTPException:
+        response_time = (time.time() - start_time) * 1000
+        log_request_metric("/generate-content", False, response_time)
+        raise
+    except Exception as e:
+        response_time = (time.time() - start_time) * 1000
+        log_request_metric("/generate-content", False, response_time)
+        raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+
+@app.get("/content-types")
+def get_content_types():
+    """Get all supported content types with their configurations."""
+    try:
+        content_types = agent.get_supported_content_types()
+        return {
+            "contentTypes": content_types,
+            "defaultType": "story",
+            "totalTypes": len(content_types)
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error retrieving content types: {str(e)}")
+
 
 @app.get("/history")
 def get_history(sort: str = 'desc'):
@@ -429,11 +602,21 @@ async def add_character(
             raise ValueError("Config must be a YAML object")
         yaml_config["persona_file"] = f"{character}.txt"
         config = yaml.dump(yaml_config)
-    except Exception as e:
+    except yaml.YAMLError as e:
         # Clean up persona file if YAML is invalid
         if os.path.exists(persona_path):
             os.remove(persona_path)
-        raise HTTPException(status_code=400, detail=f"Invalid YAML config: {str(e)}")
+        # Provide more specific error messages for YAML parsing errors
+        error_msg = str(e)
+        if hasattr(e, 'problem_mark'):
+            mark = e.problem_mark
+            error_msg = f"YAML parsing error at line {mark.line + 1}, column {mark.column + 1}: {e.problem}"
+        raise HTTPException(status_code=400, detail=f"Invalid YAML configuration: {error_msg}")
+    except Exception as e:
+        # Clean up persona file if config is invalid
+        if os.path.exists(persona_path):
+            os.remove(persona_path)
+        raise HTTPException(status_code=400, detail=f"Configuration error: {str(e)}")
 
     # Save character config
     config_path = f"character_configs/{character}.yaml"
@@ -944,4 +1127,13 @@ def log_request_metric(endpoint: str, success: bool = True, response_time_ms: fl
 
 # Start background metrics collection
 metrics_thread = threading.Thread(target=periodic_metrics_collection, daemon=True)
-metrics_thread.start() 
+metrics_thread.start()
+
+# Start the server
+if __name__ == "__main__":
+    import uvicorn
+    print("Running manual character metadata migration...")
+    ensure_character_metadata()
+    print("Migration complete.")
+    print("Starting FastAPI server on http://localhost:8000")
+    uvicorn.run("api_server:app", host="0.0.0.0", port=8000, reload=True) 

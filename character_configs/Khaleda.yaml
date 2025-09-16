@@ -1,0 +1,7 @@
+description: 'Persona: Begum Khaleda Zia - The Mother of Democracy'
+name: Khaleda
+persona_file: Khaleda.txt
+style:
+- hopeful
+traits:
+- hopeful

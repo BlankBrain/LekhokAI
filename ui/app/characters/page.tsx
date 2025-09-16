@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { Users, Plus, Edit, Trash2, Calendar, BarChart3, Clock, FileText, Upload, Eye } from 'lucide-react';
+import * as yaml from 'js-yaml';
 
 interface Character {
   name: string;
@@ -96,15 +97,69 @@ export default function CharactersPage() {
   };
 
   const generateYamlFromForm = () => {
-    const { name, description, traits, style } = formFields;
-    return [
-      `name: "${name}"`,
-      `description: "${description}"`,
-      `traits:`,
-      ...traits.split(',').map(t => `  - ${t.trim()}`),
-      `style:`,
-      ...style.split(',').map(s => `  - ${s.trim()}`),
-    ].join('\n');
+    const { id, name, description, traits, style } = formFields;
+    
+    // Helper function to properly escape YAML strings
+    const escapeYamlString = (str: string) => {
+      // For simple strings without special characters, just quote them
+      if (!str.includes('\n') && !str.includes('"') && !str.includes("'")) {
+        return JSON.stringify(str); // This properly escapes and quotes the string
+      }
+      // For complex strings, use JSON stringify which handles all escaping
+      return JSON.stringify(str);
+    };
+    
+    const yamlObj: any = {};
+    
+    // Add name
+    if (name) {
+      yamlObj.name = name;
+    }
+    
+    // Add description
+    if (description) {
+      yamlObj.description = description;
+    }
+    
+    // Add traits as array
+    if (traits) {
+      yamlObj.traits = traits.split(',').map(t => t.trim()).filter(t => t);
+    }
+    
+    // Add style as array
+    if (style) {
+      yamlObj.style = style.split(',').map(s => s.trim()).filter(s => s);
+    }
+    
+    // Use js-yaml to generate proper YAML
+    try {
+      return yaml.dump(yamlObj, {
+        indent: 2,
+        lineWidth: -1, // Don't wrap long lines
+        noRefs: true,
+        sortKeys: false
+      });
+    } catch (e) {
+      // Fallback to manual generation if yaml.dump fails
+      const lines = [];
+      if (name) lines.push(`name: ${escapeYamlString(name)}`);
+      if (description) lines.push(`description: ${escapeYamlString(description)}`);
+      if (traits) {
+        lines.push('traits:');
+        traits.split(',').forEach(t => {
+          const trimmed = t.trim();
+          if (trimmed) lines.push(`  - ${escapeYamlString(trimmed)}`);
+        });
+      }
+      if (style) {
+        lines.push('style:');
+        style.split(',').forEach(s => {
+          const trimmed = s.trim();
+          if (trimmed) lines.push(`  - ${escapeYamlString(trimmed)}`);
+        });
+      }
+      return lines.join('\n');
+    }
   };
 
   const openDeleteDialog = (characterName: string) => {
@@ -134,6 +189,22 @@ export default function CharactersPage() {
     if (!deleteTarget) return;
     await handleDelete(deleteTarget);
     closeDeleteDialog();
+  };
+
+  // Validate YAML configuration
+  const validateYaml = (yamlString: string): { valid: boolean; error?: string } => {
+    try {
+      const parsed = yaml.load(yamlString);
+      if (!parsed || typeof parsed !== 'object') {
+        return { valid: false, error: 'Invalid YAML: Must be an object' };
+      }
+      return { valid: true };
+    } catch (error: any) {
+      return { 
+        valid: false, 
+        error: `YAML parsing error: ${error.message || 'Invalid YAML format'}` 
+      };
+    }
   };
 
   return (
@@ -262,25 +333,33 @@ export default function CharactersPage() {
               <Button variant="gold" size="sm" className="w-full h-9" onClick={async () => {
                 let id = '';
                 let name = '';
-                let yaml = '';
+                let yamlConfig = '';
                 if (addMode === 'form') {
                   id = formFields.id.trim();
                   name = formFields.name.trim();
-                  yaml = generateYamlFromForm();
+                  yamlConfig = generateYamlFromForm();
                 } else {
                   id = newCharacterId.trim();
                   name = newCharacterName.trim();
-                  yaml = config.trim();
+                  yamlConfig = config.trim();
                 }
-                if (!id || !name || !yaml || !personaFile) {
+                if (!id || !name || !yamlConfig || !personaFile) {
                   toast.error('Please provide all required fields and persona file.');
                   return;
                 }
+                
+                // Validate YAML before submission
+                const validation = validateYaml(yamlConfig);
+                if (!validation.valid) {
+                  toast.error(validation.error || 'Invalid YAML configuration');
+                  return;
+                }
+                
                 try {
                   const formData = new FormData();
                   formData.append('character', id);
                   formData.append('name', name);
-                  formData.append('config', yaml);
+                  formData.append('config', yamlConfig);
                   formData.append('persona_file', personaFile);
 
                   const response = await fetch('http://localhost:8000/characters', {
@@ -302,8 +381,8 @@ export default function CharactersPage() {
                     const error = await response.json();
                     toast.error(error.detail || 'Failed to add character.');
                   }
-                } catch (error) {
-                  toast.error('Failed to add character.');
+                } catch (error: any) {
+                  toast.error(`Failed to add character: ${error.message || 'Unknown error'}`);
                 }
               }}>
                 <Plus className="w-4 h-4 mr-2" />

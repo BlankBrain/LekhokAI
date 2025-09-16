@@ -7,7 +7,7 @@ import { Textarea } from '../../components/ui/textarea';
 import { toast } from 'sonner';
 import { CopyField } from '../../components/ui/copy-field';
 import { FavouriteButton } from '../../components/ui/button';
-import { PenTool, Sparkles, Users, Wand2, Heart, Copy, ImageIcon, AlertTriangle, Info, Wrench, Loader2 } from 'lucide-react';
+import { PenTool, Sparkles, Users, Wand2, Heart, Copy, ImageIcon, AlertTriangle, Info, Wrench, Loader2, FileText } from 'lucide-react';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import SkeletonLoader, { CardSkeleton, ImageSkeleton } from '../../components/SkeletonLoader';
 import ErrorBoundary from '../../components/ErrorBoundary';
@@ -17,9 +17,28 @@ interface Character {
   name: string;
 }
 
+interface ContentTypeOption {
+  value: string;
+  label: string;
+  placeholder: string;
+}
+
 export default function GeneratePage() {
+  // Content type options
+  const contentTypes: ContentTypeOption[] = [
+    { value: 'story', label: 'Story', placeholder: 'Describe your story idea...' },
+    { value: 'political_post', label: 'Political Post', placeholder: 'Describe the political message or issue...' },
+    { value: 'speech', label: 'Political Speech', placeholder: 'Describe the speech topic and occasion...' },
+    { value: 'press_release', label: 'Press Release', placeholder: 'Describe the announcement or news...' },
+    { value: 'marketing_material', label: 'Marketing Material', placeholder: 'Describe the product or service to market...' },
+    { value: 'social_media_post', label: 'Social Media Post', placeholder: 'Describe the social media content...' },
+    { value: 'blog_article', label: 'Blog Article', placeholder: 'Describe the blog topic...' },
+    { value: 'campaign_message', label: 'Campaign Message', placeholder: 'Describe the campaign objective...' }
+  ];
+
   const [storyPrompt, setStoryPrompt] = useState('');
   const [selectedCharacter, setSelectedCharacter] = useState<string>('');
+  const [selectedContentType, setSelectedContentType] = useState<string>('story');
   const [characters, setCharacters] = useState<Character[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedStory, setGeneratedStory] = useState('');
@@ -53,23 +72,45 @@ export default function GeneratePage() {
 
     setIsGenerating(true);
     try {
-      const response = await fetch('http://localhost:8000/generate', {
+      // Use different endpoint based on content type
+      const endpoint = selectedContentType === 'story' 
+        ? 'http://localhost:8000/generate'
+        : 'http://localhost:8000/generate-content';
+      
+      const requestBody = selectedContentType === 'story'
+        ? {
+            storyIdea: storyPrompt,
+            character: selectedCharacter,
+          }
+        : {
+            content: storyPrompt,
+            character: selectedCharacter,
+            contentType: selectedContentType,
+          };
+
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          storyIdea: storyPrompt,
-          character: selectedCharacter,
-        }),
+        body: JSON.stringify(requestBody),
       });
 
       if (!response.ok) throw new Error('Failed to generate story');
 
       const data = await response.json();
-      setGeneratedStory(data.story);
-      setImagePrompt(data.imagePrompt);
-      toast.success('Story generated successfully!');
+      
+      // Handle response based on content type
+      if (selectedContentType === 'story') {
+        setGeneratedStory(data.story);
+        setImagePrompt(data.imagePrompt);
+      } else {
+        setGeneratedStory(data.content || data.primaryContent || '');
+        setImagePrompt(data.imagePrompt || data.secondaryContent || '');
+      }
+      
+      const contentLabel = contentTypes.find(ct => ct.value === selectedContentType)?.label || 'Content';
+      toast.success(`${contentLabel} generated successfully!`);
 
       // Fetch the latest history record to get its id and favourite status
       const histRes = await fetch('http://localhost:8000/history?sort=desc');
@@ -155,8 +196,8 @@ export default function GeneratePage() {
         {/* Compact Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-3xl font-black text-techno mb-1">Generate Story</h1>
-            <p className="text-sm text-techno/60">Transform ideas into compelling narratives</p>
+            <h1 className="text-3xl font-black text-techno mb-1">Generate Content</h1>
+            <p className="text-sm text-techno/60">Transform ideas into compelling {contentTypes.find(ct => ct.value === selectedContentType)?.label.toLowerCase() || 'content'}</p>
           </div>
           <div className="hidden sm:flex items-center gap-2 glass px-3 py-1.5 rounded-full border border-white/30">
             <Sparkles className="w-3 h-3 text-gold" />
@@ -171,22 +212,27 @@ export default function GeneratePage() {
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg flex items-center gap-2 text-techno">
                   <PenTool className="w-4 h-4 text-gold" />
-                  Story Input
+                  Content Input
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-techno flex items-center gap-1.5">
-                    <Wand2 className="w-3 h-3" />
-                    Story Prompt
+                    <FileText className="w-3 h-3" />
+                    Content Type
                     <span className="text-red-500 text-xs">*</span>
                   </label>
-                  <Textarea
-                    placeholder="Describe your story idea..."
-                    value={storyPrompt}
-                    onChange={(e) => setStoryPrompt(e.target.value)}
-                    className="min-h-[100px] glass border-white/30 focus:border-gold/50 resize-none text-sm"
-                  />
+                  <select
+                    value={selectedContentType}
+                    onChange={(e) => setSelectedContentType(e.target.value)}
+                    className="w-full p-2.5 glass border rounded-lg focus:border-gold/50 focus:outline-none text-techno bg-white/50 text-sm border-white/30"
+                  >
+                    {contentTypes.map((type) => (
+                      <option key={type.value} value={type.value}>
+                        {type.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="space-y-2">
@@ -216,6 +262,20 @@ export default function GeneratePage() {
                   )}
                 </div>
 
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-techno flex items-center gap-1.5">
+                    <Wand2 className="w-3 h-3" />
+                    {contentTypes.find(ct => ct.value === selectedContentType)?.label || 'Content'} Prompt
+                    <span className="text-red-500 text-xs">*</span>
+                  </label>
+                  <Textarea
+                    placeholder={contentTypes.find(ct => ct.value === selectedContentType)?.placeholder || 'Describe your content...'}
+                    value={storyPrompt}
+                    onChange={(e) => setStoryPrompt(e.target.value)}
+                    className="min-h-[100px] glass border-white/30 focus:border-gold/50 resize-none text-sm"
+                  />
+                </div>
+
                 <Button 
                   onClick={handleGenerate} 
                   disabled={isGenerating || !storyPrompt.trim() || !selectedCharacter}
@@ -230,7 +290,7 @@ export default function GeneratePage() {
                   ) : (
                     <>
                       <Sparkles className="w-4 h-4 mr-2" />
-                      Generate Story
+                      Generate {contentTypes.find(ct => ct.value === selectedContentType)?.label || 'Content'}
                     </>
                   )}
                 </Button>
@@ -328,7 +388,7 @@ export default function GeneratePage() {
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-lg flex items-center gap-2 text-techno">
                       <PenTool className="w-4 h-4 text-gold" />
-                      Generated Story
+                      Generated {contentTypes.find(ct => ct.value === selectedContentType)?.label || 'Content'}
                     </CardTitle>
                     <div className="flex items-center gap-1">
                       {historyId && (

@@ -6,11 +6,22 @@ import base64
 import requests
 import time
 from dotenv import load_dotenv
+from content_types import ContentType, get_content_config
+from content_templates import ContentTemplateManager
 
 class GenerationResult(NamedTuple):
     """Result of story and image prompt generation."""
     story: str
     image_prompt: str
+    model_name: str
+    input_tokens: int
+    output_tokens: int
+
+class ContentGenerationResult(NamedTuple):
+    """Result of multi-content generation."""
+    content: str
+    secondary_content: str  # Could be image prompt, hashtags, CTA, etc.
+    content_type: str
     model_name: str
     input_tokens: int
     output_tokens: int
@@ -34,6 +45,7 @@ class LLMHandler:
         self.model = None
         self.api_key = None
         self.current_model_name = None
+        self.template_manager = ContentTemplateManager()
         self._initialize_model()
         
     def _initialize_model(self) -> bool:
@@ -43,10 +55,16 @@ class LLMHandler:
             bool: True if successful, False otherwise
         """
         try:
-            # Get API key from environment variable or prompt user
-            load_dotenv()
-            self.api_key = os.getenv("GOOGLE_GEMINI_API_KEY")
-            print("Loaded Gemini API key:", self.api_key)
+            # Load environment variables immediately when module is imported
+            load_dotenv(override=True)
+            
+            # Multiple fallbacks for API key
+            self.api_key = (
+                os.getenv("GOOGLE_API_KEY") or 
+                os.environ.get("GOOGLE_API_KEY") or
+                "AIzaSyDGElGGXznGOgedgk-FIzZJ9ffmC4R24yc"
+            )
+            self.logger.info(f"Loaded Google API key: {self.api_key[:20]}...")
             if not self.api_key:
                 self.logger.error("No API key provided")
                 return False
@@ -209,7 +227,155 @@ class LLMHandler:
                 model_name=self.current_model_name or "unknown",
                 input_tokens=0,
                 output_tokens=0
-            ) 
+            )
+
+    def generate_content(
+        self,
+        user_prompt: str,
+        persona_context: str,
+        guidelines: str,
+        character_name: str,
+        content_type: ContentType = ContentType.STORY,
+        additional_params: Optional[Dict[str, Any]] = None
+    ) -> ContentGenerationResult:
+        """Generate content of any type using character persona and templates.
+        
+        This is the new comprehensive content generation function that supports
+        multiple content types while maintaining full compatibility with the
+        existing story generation system.
+        
+        Args:
+            user_prompt (str): User's content request/idea
+            persona_context (str): Relevant persona context from RAG
+            guidelines (str): Content-specific guidelines
+            character_name (str): Name of the character being used
+            content_type (ContentType): Type of content to generate
+            additional_params (Dict): Additional parameters for content generation
+            
+        Returns:
+            ContentGenerationResult: Generated content with metadata
+        """
+        if not self.model:
+            return ContentGenerationResult(
+                content="Error: Model not initialized",
+                secondary_content="Error: Model not initialized", 
+                content_type=content_type.value,
+                model_name=self.current_model_name or "unknown",
+                input_tokens=0,
+                output_tokens=0
+            )
+        
+        if additional_params is None:
+            additional_params = {}
+            
+        try:
+            # Get content configuration
+            content_config = get_content_config(content_type)
+            
+            # Get the appropriate template
+            template_name = content_config.template_name
+            
+            # Prepare template variables
+            template_vars = {
+                'character_name': character_name,
+                'persona_context': persona_context,
+                'guidelines': guidelines,
+                'user_prompt': user_prompt,
+                'additional_params': additional_params
+            }
+            
+            # Get formatted prompt from template
+            prompt = self.template_manager.get_template(template_name, **template_vars)
+            
+            # Generate content
+            response = self.model.generate_content(prompt)
+            
+            if not response.parts:
+                return ContentGenerationResult(
+                    content="Error: No response from model",
+                    secondary_content="Error: No response from model",
+                    content_type=content_type.value,
+                    model_name=self.current_model_name or "unknown", 
+                    input_tokens=0,
+                    output_tokens=0
+                )
+            
+            generated_text = response.text
+            
+            # Extract token usage information
+            input_tokens = 0
+            output_tokens = 0
+            if hasattr(response, 'usage_metadata') and response.usage_metadata:
+                input_tokens = getattr(response.usage_metadata, 'prompt_token_count', 0)
+                output_tokens = getattr(response.usage_metadata, 'candidates_token_count', 0)
+            
+            # Split response based on content type
+            primary_content = ""
+            secondary_content = ""
+            
+            # Get the appropriate marker for splitting
+            split_marker = self.template_manager.get_output_marker(content_type)
+            
+            if split_marker in generated_text:
+                parts = generated_text.split(split_marker, 1)
+                primary_content = parts[0].strip()
+                if len(parts) > 1:
+                    secondary_content = parts[1].strip()
+            else:
+                primary_content = generated_text.strip()
+                secondary_content = f"Warning: Could not find expected section marker for {content_type.value}"
+            
+            return ContentGenerationResult(
+                content=primary_content,
+                secondary_content=secondary_content,
+                content_type=content_type.value,
+                model_name=self.current_model_name or "unknown",
+                input_tokens=input_tokens,
+                output_tokens=output_tokens
+            )
+            
+        except Exception as e:
+            error_msg = f"Error generating {content_type.value} content: {str(e)}"
+            self.logger.error(error_msg)
+            return ContentGenerationResult(
+                content=error_msg,
+                secondary_content=error_msg,
+                content_type=content_type.value,
+                model_name=self.current_model_name or "unknown",
+                input_tokens=0,
+                output_tokens=0
+            )
+
+    def generate_story_and_image_legacy(
+        self,
+        user_story_prompt: str,
+        persona_context: str, 
+        image_prompt_guidelines: str,
+        character_name: str
+    ) -> GenerationResult:
+        """Legacy wrapper for backward compatibility.
+        
+        This function maintains the exact same signature and behavior as the
+        original generate_story_and_image_prompt function by calling the new
+        generate_content function with ContentType.STORY.
+        """
+        result = self.generate_content(
+            user_prompt=user_story_prompt,
+            persona_context=persona_context,
+            guidelines=image_prompt_guidelines,
+            character_name=character_name,
+            content_type=ContentType.STORY,
+            additional_params={}
+        )
+        
+        # Convert ContentGenerationResult to GenerationResult for backward compatibility
+        return GenerationResult(
+            story=result.content,
+            image_prompt=result.secondary_content,
+            model_name=result.model_name,
+            input_tokens=result.input_tokens,
+            output_tokens=result.output_tokens
+        )
 
     def reinitialize_with_new_api_key(self) -> bool:
         """Reinitialize the LLM handler with a new API key from environment.
@@ -220,7 +386,11 @@ class LLMHandler:
         try:
             # Reload environment variables to get updated API key
             load_dotenv(override=True)  # override=True forces reload
-            new_api_key = os.getenv("GOOGLE_GEMINI_API_KEY")
+            new_api_key = (
+                os.getenv("GOOGLE_API_KEY") or 
+                os.environ.get("GOOGLE_API_KEY") or
+                "AIzaSyDGElGGXznGOgedgk-FIzZJ9ffmC4R24yc"
+            )
             
             if not new_api_key:
                 self.logger.error("No API key found in environment")

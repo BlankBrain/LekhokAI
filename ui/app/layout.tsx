@@ -4,6 +4,7 @@ import './globals.css';
 import { Nav } from '../components/nav';
 import { Toaster } from 'sonner';
 import ErrorBoundary from '../components/ErrorBoundary';
+import ClientBodyWrapper from '../components/ClientBodyWrapper';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -19,7 +20,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      <body 
+        className={inter.className}
+        suppressHydrationWarning={true}
+      >
+        <ClientBodyWrapper />
         <ErrorBoundary>
           <Nav />
           <ErrorBoundary fallback={

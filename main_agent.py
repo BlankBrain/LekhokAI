@@ -6,6 +6,7 @@ from config_loader import ConfigLoader
 from persona_processor import PersonaProcessor
 from retrieval_module import RetrievalModule
 from llm_handler import LLMHandler
+from content_types import ContentType, get_content_config, is_valid_content_type
 
 class CharacterBasedAgent:
     def __init__(self):
@@ -154,6 +155,148 @@ class CharacterBasedAgent:
             self.logger.error(error_msg)
             return error_msg, error_msg, "unknown", 0, 0
 
+    def generate_content_multi_type(
+        self,
+        user_prompt: str,
+        content_type: str = "story",
+        additional_params: Optional[dict] = None
+    ) -> Tuple[str, str, str, str, int, int]:
+        """Generate content of any supported type based on user input and character persona.
+        
+        Args:
+            user_prompt (str): User's content request/idea
+            content_type (str): Type of content to generate 
+            additional_params (dict): Additional parameters for content generation
+            
+        Returns:
+            Tuple[str, str, str, str, int, int]: Primary content, secondary content, content type, model name, input tokens, output tokens
+        """
+        if not self.current_character or len(self.current_persona_chunks) == 0 or len(self.current_persona_embeddings) == 0:
+            return "Error: No character loaded", "Error: No character loaded", content_type, "unknown", 0, 0
+        
+        # Validate content type
+        if not is_valid_content_type(content_type):
+            return f"Error: Unsupported content type '{content_type}'", "", content_type, "unknown", 0, 0
+        
+        # Convert string to ContentType enum
+        try:
+            content_type_enum = ContentType(content_type)
+        except ValueError:
+            return f"Error: Invalid content type '{content_type}'", "", content_type, "unknown", 0, 0
+        
+        if additional_params is None:
+            additional_params = {}
+            
+        try:
+            # Get query embedding
+            query_embedding = self.persona_processor.get_embeddings([user_prompt])[0]
+            if query_embedding is None:
+                return "Error: Failed to create query embedding", "Error: Failed to create query embedding", content_type, "unknown", 0, 0
+                
+            # Get relevant context based on content type
+            context_types = self._get_context_types_for_content(content_type_enum)
+            context = self.retrieval_module.get_relevant_context(
+                user_prompt,
+                query_embedding,
+                self.current_persona_embeddings,
+                self.current_persona_chunks,
+                query_types=context_types
+            )
+            
+            # Format context for LLM
+            persona_context = self.retrieval_module.format_context_for_llm(context)
+            
+            # Get content-specific guidelines
+            guidelines = self._get_guidelines_for_content_type(content_type_enum, context, additional_params)
+            
+            # Generate content using the new multi-type function
+            result = self.llm_handler.generate_content(
+                user_prompt=user_prompt,
+                persona_context=persona_context,
+                guidelines=guidelines,
+                character_name=self.current_character,
+                content_type=content_type_enum,
+                additional_params=additional_params
+            )
+            
+            return result.content, result.secondary_content, result.content_type, result.model_name, result.input_tokens, result.output_tokens
+            
+        except Exception as e:
+            error_msg = f"Error generating {content_type} content: {str(e)}"
+            self.logger.error(error_msg)
+            return error_msg, error_msg, content_type, "unknown", 0, 0
+    
+    def _get_context_types_for_content(self, content_type: ContentType) -> list:
+        """Get appropriate context types for different content types"""
+        context_mapping = {
+            ContentType.STORY: ["topic", "style", "timeline"],
+            ContentType.POLITICAL_POST: ["topic", "policy", "values"],
+            ContentType.MARKETING_MATERIAL: ["style", "values", "audience"], 
+            ContentType.SOCIAL_MEDIA_POST: ["topic", "style", "audience"],
+            ContentType.BLOG_ARTICLE: ["topic", "expertise", "timeline"],
+            ContentType.SPEECH: ["topic", "values", "expertise"],
+            ContentType.PRESS_RELEASE: ["topic", "policy", "timeline"],
+            ContentType.CAMPAIGN_MESSAGE: ["topic", "values", "audience"]
+        }
+        return context_mapping.get(content_type, ["topic", "style"])
+    
+    def _get_guidelines_for_content_type(self, content_type: ContentType, context: dict, additional_params: dict) -> str:
+        """Generate content-specific guidelines based on context and parameters"""
+        base_guidelines = []
+        
+        # Add character-specific style guidelines
+        if 'style' in context:
+            base_guidelines.extend(context.get('style', []))
+            
+        # Add content-type specific guidelines
+        content_config = get_content_config(content_type)
+        
+        if content_type == ContentType.STORY:
+            base_guidelines.append("Create vivid imagery for illustration")
+            base_guidelines.append("Focus on emotional resonance")
+            
+        elif content_type == ContentType.POLITICAL_POST:
+            base_guidelines.append("Include clear policy position")
+            base_guidelines.append("Connect with public concerns")
+            platform = additional_params.get('platform', 'facebook')
+            base_guidelines.append(f"Optimize for {platform} engagement")
+            
+        elif content_type == ContentType.MARKETING_MATERIAL:
+            base_guidelines.append("Highlight key benefits and value proposition")
+            base_guidelines.append("Include compelling call-to-action")
+            base_guidelines.append("Maintain authentic character voice")
+            
+        elif content_type == ContentType.SOCIAL_MEDIA_POST:
+            platform = additional_params.get('platform', 'facebook')
+            base_guidelines.append(f"Optimize for {platform} format and audience")
+            base_guidelines.append("Encourage engagement and sharing")
+            base_guidelines.append("Include relevant hashtags")
+            
+        elif content_type == ContentType.BLOG_ARTICLE:
+            base_guidelines.append("Provide valuable insights and information")
+            base_guidelines.append("Structure with clear sections and headings")
+            base_guidelines.append("Include personal experiences and expertise")
+            
+        elif content_type == ContentType.SPEECH:
+            duration = additional_params.get('duration_minutes', 10)
+            audience = additional_params.get('audience', 'general public')
+            base_guidelines.append(f"Design for {duration}-minute delivery")
+            base_guidelines.append(f"Tailor language for {audience}")
+            base_guidelines.append("Include memorable quotes and key messages")
+            
+        elif content_type == ContentType.PRESS_RELEASE:
+            base_guidelines.append("Follow standard press release format")
+            base_guidelines.append("Include newsworthy information and quotes")
+            base_guidelines.append("Maintain professional and factual tone")
+            
+        elif content_type == ContentType.CAMPAIGN_MESSAGE:
+            urgency = additional_params.get('urgency_level', 'medium')
+            base_guidelines.append(f"Create {urgency} urgency for action")
+            base_guidelines.append("Include clear mobilization instructions")
+            base_guidelines.append("Adapt for multiple communication channels")
+        
+        return "\n".join(base_guidelines)
+
     def generate_image(self, image_prompt: str, quality: str = "high", size: str = "1024x1024") -> str:
         """Generate an image from the given prompt using Gemini's image generation capabilities.
         
@@ -178,6 +321,105 @@ class CharacterBasedAgent:
             error_msg = f"Error generating image: {str(e)}"
             self.logger.error(error_msg)
             return error_msg
+
+    def generate_content(
+        self,
+        user_prompt: str,
+        content_type: str = "story",
+        additional_params: Optional[dict] = None
+    ) -> Tuple[str, str, str, int, int, str]:
+        """Generate content of any type based on character persona.
+        
+        This is the new multi-content generation function that supports
+        various content types while maintaining character consistency.
+        
+        Args:
+            user_prompt (str): User's content request/idea
+            content_type (str): Type of content to generate 
+            additional_params (dict): Additional parameters for content generation
+            
+        Returns:
+            Tuple[str, str, str, int, int, str]: Generated content, secondary content, 
+                                                model name, input tokens, output tokens, content type
+        """
+        if not self.current_character or len(self.current_persona_chunks) == 0 or len(self.current_persona_embeddings) == 0:
+            return "Error: No character loaded", "Error: No character loaded", "unknown", 0, 0, content_type
+        
+        # Validate content type
+        if not is_valid_content_type(content_type):
+            return f"Error: Unsupported content type '{content_type}'", "Error: Invalid content type", "unknown", 0, 0, content_type
+            
+        try:
+            # Convert string to ContentType enum
+            content_type_enum = ContentType(content_type)
+            content_config = get_content_config(content_type_enum)
+            
+            # Get query embedding
+            query_embedding = self.persona_processor.get_embeddings([user_prompt])[0]
+            if query_embedding is None:
+                return "Error: Failed to create query embedding", "Error: Failed to create query embedding", "unknown", 0, 0, content_type
+                
+            # Get relevant context using RAG
+            context = self.retrieval_module.get_relevant_context(
+                user_prompt,
+                query_embedding,
+                self.current_persona_embeddings,
+                self.current_persona_chunks
+            )
+            
+            # Format context for LLM
+            persona_context = self.retrieval_module.format_context_for_llm(context)
+            
+            # Get content-specific guidelines
+            guidelines = "\n".join(context.get('style', []))
+            
+            # Set default additional parameters if not provided
+            if additional_params is None:
+                additional_params = {}
+                
+            # Add platform-specific defaults based on content type
+            if content_type == "social_media_post" and "platform" not in additional_params:
+                additional_params["platform"] = "facebook"
+            elif content_type == "political_post" and "audience" not in additional_params:
+                additional_params["audience"] = "সাধারণ জনগণ"
+            elif content_type == "marketing_material" and "language" not in additional_params:
+                additional_params["language"] = "বাংলা"
+                
+            # Generate content using the new LLM handler function
+            result = self.llm_handler.generate_content(
+                user_prompt=user_prompt,
+                persona_context=persona_context,
+                guidelines=guidelines,
+                character_name=self.current_character,
+                content_type=content_type_enum,
+                additional_params=additional_params
+            )
+            
+            return result.content, result.secondary_content, result.model_name, result.input_tokens, result.output_tokens, result.content_type
+            
+        except Exception as e:
+            error_msg = f"Error generating {content_type} content: {str(e)}"
+            self.logger.error(error_msg)
+            return error_msg, error_msg, "unknown", 0, 0, content_type
+
+    def get_supported_content_types(self) -> list:
+        """Get list of all supported content types with descriptions.
+        
+        Returns:
+            list: List of content types with their descriptions
+        """
+        content_types = []
+        for content_type in ContentType:
+            config = get_content_config(content_type)
+            content_types.append({
+                "type": content_type.value,
+                "description": getattr(config, 'description', f"Generate {content_type.value} content"),
+                "requires_image": config.requires_image,
+                "primary_language": config.primary_language,
+                "max_tokens": config.max_tokens,
+                "platforms": getattr(config, 'platforms', None)
+            })
+        return content_types
 
 def main():
     """Main entry point for the character-based agent."""

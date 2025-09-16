@@ -36,11 +36,85 @@ ai_settings:
     temperature: 0.7
     top_k: 40
     top_p: 0.9
+
+content_generation:
+  supported_types:
+    story:
+      template: "creative_storytelling_template"
+      requires_image: true
+      primary_language: "bengali"
+      max_tokens: 4096
+      min_tokens: 500
+      description: "Creative storytelling with character personas"
+      
+    political_post:
+      template: "political_content_template"
+      requires_image: false
+      primary_language: "bengali"
+      max_tokens: 1500
+      min_tokens: 200
+      platforms: ["facebook", "twitter", "instagram"]
+      description: "Political messages and policy communications"
+      
+    marketing_material:
+      template: "marketing_template"
+      requires_image: true
+      primary_language: "both"
+      max_tokens: 2000
+      min_tokens: 300
+      description: "Marketing content and promotional materials"
+      
+    social_media_post:
+      template: "social_media_template"
+      requires_image: true
+      primary_language: "bengali"
+      max_tokens: 500
+      min_tokens: 50
+      platforms: ["facebook", "instagram", "twitter", "linkedin"]
+      description: "Social media posts with engagement optimization"
+      
+    blog_article:
+      template: "blog_article_template"
+      requires_image: true
+      primary_language: "both"
+      max_tokens: 3000
+      min_tokens: 800
+      description: "In-depth blog articles and thought leadership"
+      
+    speech:
+      template: "speech_template"
+      requires_image: false
+      primary_language: "bengali"
+      max_tokens: 2500
+      min_tokens: 500
+      description: "Formal speeches and public addresses"
+      
+    press_release:
+      template: "press_release_template"
+      requires_image: false
+      primary_language: "both"
+      max_tokens: 1000
+      min_tokens: 300
+      description: "Official press releases and announcements"
+      
+    campaign_message:
+      template: "campaign_message_template"
+      requires_image: true
+      primary_language: "bengali"
+      max_tokens: 800
+      min_tokens: 200
+      description: "Campaign messages and mobilization content"
+
+  default_type: "story"
+  enable_content_validation: true
+  auto_detect_content_type: false
+
 analytics:
   enabled: true
   export_format: json
   track_generations: true
   track_user_interactions: true
+  track_content_types: true
 developer:
   api:
     cors_origins:
